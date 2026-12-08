@@ -50,7 +50,7 @@ export function Analyzing({ onDone }: { onDone: () => void }) {
   return (
     <div className="flex min-h-[70vh] flex-col items-center justify-center text-center">
       <p className="font-mono text-xs uppercase tracking-[0.25em] text-accent">
-        Calibrating against 150M+ lifts
+        Ranking you against real strength standards
       </p>
       <div
         className="font-display my-6 text-7xl font-black tabular-nums text-text"

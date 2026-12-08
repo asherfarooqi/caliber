@@ -16,6 +16,7 @@ interface Sample {
   glow: number;
   tagline: string;
   top: string;
+  /** The "stronger than X%" line, matching the sample's top-% (sample data). */
   rarity: string;
   /** Breakdown bar fills (0–1) for press / pull / legs — for format realism. */
   bars: [number, number, number];
@@ -29,7 +30,7 @@ const SAMPLES: Sample[] = [
     glow: 0.6,
     tagline: 'Strong everywhere. Quietly unfair.',
     top: 'Top 1%',
-    rarity: '1% of lifters',
+    rarity: 'stronger than 99% of men who lift',
     bars: [0.92, 0.95, 0.9],
   },
   {
@@ -39,7 +40,7 @@ const SAMPLES: Sample[] = [
     glow: 0.5,
     tagline: 'All press. No foundation.',
     top: 'Top 8%',
-    rarity: '6% of lifters',
+    rarity: 'stronger than 92% of men who lift',
     bars: [0.93, 0.62, 0.34],
   },
   {
@@ -49,7 +50,7 @@ const SAMPLES: Sample[] = [
     glow: 0.5,
     tagline: 'Pulls everything. Presses nothing.',
     top: 'Top 11%',
-    rarity: '7% of lifters',
+    rarity: 'stronger than 89% of men who lift',
     bars: [0.36, 0.9, 0.82],
   },
   {
@@ -59,7 +60,7 @@ const SAMPLES: Sample[] = [
     glow: 0.46,
     tagline: 'Built top-down.',
     top: 'Top 14%',
-    rarity: '12% of lifters',
+    rarity: 'stronger than 86% of men who lift',
     bars: [0.84, 0.7, 0.58],
   },
 ];
@@ -119,7 +120,7 @@ export function LandingCard() {
           </h3>
           <p className="mt-1 text-[13px] leading-snug text-text2">{s.tagline}</p>
           <p className="font-display mt-2.5 text-[30px] font-black leading-none text-text">{s.top}</p>
-          <p className="font-mono mt-1 text-[11px] uppercase tracking-wide text-textmut">{s.rarity}</p>
+          <p className="mt-1 text-[12px] text-text2">{s.rarity}</p>
         </div>
 
         {/* Breakdown bars — shows the format */}

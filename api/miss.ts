@@ -7,7 +7,8 @@
 export const config = { runtime: 'edge' };
 
 export default function handler(req: Request): Response {
-  const q = new URL(req.url).searchParams.get('q')?.slice(0, 80) ?? '';
+  // Strip control chars so a crafted term can't forge extra log lines.
+  const q = (new URL(req.url).searchParams.get('q') ?? '').replace(/[\x00-\x1f\x7f]/g, ' ').slice(0, 80).trim();
   if (q) console.log(`[lift-miss] ${q}`);
   return new Response(null, { status: 204 });
 }

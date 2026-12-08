@@ -1,15 +1,21 @@
 import type { ReactNode } from 'react';
 import { useQuiz } from '../state/QuizContext';
-import { MAX_REPS, isLiftEntered, parseNum } from '../state/quizReducer';
+import { LIFT_MAX_KG, MAX_REPS, isLiftEntered, liftWeightInRange, parseNum } from '../state/quizReducer';
 import { LIFT_BY_ID, customName, isCustom, isScored, type LiftId } from '../data/standards';
-import { oneRM, scoreLift } from '../lib/scoring';
+import { effectiveThresholds, oneRM, scoreLift } from '../lib/scoring';
 import { formatWeight, fromKg, toKg, type Unit } from '../lib/units';
 import { trackEvent, trackEventOnce } from '../lib/analytics';
 
 /** Sample placeholder number so the field reads as typeable, sized to the lift. */
-function placeholder(unit: Unit, addedLoad: boolean, perHand: boolean): string {
-  if (addedLoad) return unit === 'kg' ? '20' : '45';
-  if (perHand) return unit === 'kg' ? '20' : '45';
+const BIG_PLACEHOLDER: Record<string, [string, string]> = {
+  back_squat: ['80', '185'],
+  deadlift: ['100', '225'],
+  leg_press: ['140', '315'],
+};
+function placeholder(id: string, unit: Unit, addedLoad: boolean, perHand: boolean): string {
+  if (addedLoad || perHand) return unit === 'kg' ? '20' : '45';
+  const big = BIG_PLACEHOLDER[id];
+  if (big) return unit === 'kg' ? big[0] : big[1];
   return unit === 'kg' ? '60' : '135';
 }
 
@@ -30,7 +36,8 @@ export function LiftCard({ id }: { id: LiftId }) {
 
   const weightNum = parseNum(draft.weight);
   const bwKg = toKg(parseNum(state.bodyweight), state.unit);
-  const hasWeight = Number.isFinite(weightNum) && (addedLoad ? weightNum >= 0 : weightNum > 0);
+  const hasWeight = liftWeightInRange(id, draft.weight, state.unit);
+  const tooHeavy = Number.isFinite(weightNum) && toKg(weightNum, state.unit) > LIFT_MAX_KG;
   const canScore = ranked && hasWeight && state.sex && bwKg > 0 && Number.isFinite(parseNum(state.age));
 
   let readout: ReactNode = null;
@@ -42,16 +49,21 @@ export function LiftCard({ id }: { id: LiftId }) {
       { id, weightKg, reps: draft.reps },
       { sex: state.sex!, age: parseNum(state.age), bodyweightKg: bwKg, population: state.population },
     );
-    const affirm =
-      res.percentile >= 80
-        ? { text: 'Strong number — top of the pack.', cls: 'text-accent' }
+    // Typo guard: a ratio far past world-class is almost always a slipped digit
+    // or the wrong unit. Warn (don't block) — the number stays theirs.
+    const wc = effectiveThresholds(state.sex!, id, 'gym')[4];
+    const implausible = res.adjustedRatio > wc * 1.25;
+    const affirm = implausible
+      ? { text: `That would beat world records — double-check the weight and that you meant ${state.unit}.`, cls: 'text-accent' }
+      : res.percentile >= 80
+        ? { text: '✓ Strong number — top of the pack.', cls: 'text-text' }
         : res.percentile >= 40
           ? { text: 'Solid. Right in the mix.', cls: 'text-text2' }
           : { text: 'Logged. That’s your baseline to beat.', cls: 'text-textmut' };
     readout = (
       <>
         <p className="font-mono mt-2.5 text-[13px] text-text2">
-          ≈ <span className="text-text">{formatWeight(est1rm, state.unit)}</span> 1RM
+          ≈ <span className="text-text">{formatWeight(est1rm, state.unit)}</span> est. 1RM
           <span className="mx-1.5 text-line">·</span>
           {ratio.toFixed(2)}× BW
           <span className="mx-1.5 text-line">·</span>
@@ -60,8 +72,18 @@ export function LiftCard({ id }: { id: LiftId }) {
         <p className={`mt-1 text-[12px] ${affirm.cls}`}>{affirm.text}</p>
       </>
     );
+  } else if (tooHeavy) {
+    readout = (
+      <p role="alert" className="mt-2.5 text-[13px] text-accent">
+        That’s over {state.unit === 'kg' ? `${LIFT_MAX_KG} kg` : `${Math.round(fromKg(LIFT_MAX_KG, 'lb'))} lb`} — check the number.
+      </p>
+    );
   } else if (!ranked) {
-    readout = <p className="font-mono mt-2.5 text-[13px] text-textmut">Logged — won’t affect your rank.</p>;
+    readout = (
+      <p className="font-mono mt-2.5 text-[13px] text-textmut">
+        {custom ? 'Logged — no verified standard yet, so it won’t affect your rank.' : 'No verified standard yet — shown on your card, not ranked.'}
+      </p>
+    );
   }
 
   const setReps = (delta: number) =>
@@ -84,17 +106,17 @@ export function LiftCard({ id }: { id: LiftId }) {
       ...props,
       lift_category: meta?.bodyPart,
       total_valid_lifts: state.order.filter(
-        (lid) => LIFT_BY_ID[lid] && isLiftEntered(lid, state.lifts[lid]),
+        (lid) => isLiftEntered(lid, state.lifts[lid], state.unit),
       ).length,
     });
   };
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-3.5">
-      <div className="flex items-start justify-between">
-        <div className="flex flex-col">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold uppercase tracking-wide text-text">{name}</span>
+            <span className="font-mono min-w-0 break-words text-sm font-bold uppercase tracking-wide text-text [overflow-wrap:anywhere]">{name}</span>
             {!ranked && (
               <span className="font-mono rounded bg-raised px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-textmut">
                 tracked · not ranked
@@ -107,8 +129,11 @@ export function LiftCard({ id }: { id: LiftId }) {
         </div>
         <button
           aria-label={`Remove ${name}`}
-          onClick={() => dispatch({ type: 'REMOVE_LIFT', id })}
-          className="-mt-1 rounded-md px-2 py-0.5 text-lg leading-none text-textmut transition-colors hover:text-accent"
+          onClick={() => {
+            trackEvent('lift_removed', { lift_name: name, had_weight: hasWeight });
+            dispatch({ type: 'REMOVE_LIFT', id });
+          }}
+          className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-md text-xl leading-none text-textmut transition-colors hover:text-accent"
         >
           ×
         </button>
@@ -119,12 +144,14 @@ export function LiftCard({ id }: { id: LiftId }) {
           <input
             type="number"
             inputMode="decimal"
-            aria-label={`${name} weight`}
+            min={0}
+            aria-label={`${name} weight in ${state.unit}${perHand ? ', per dumbbell' : addedLoad ? ', added to bodyweight' : ''}`}
+            onWheel={(e) => (e.target as HTMLInputElement).blur()}
             value={draft.weight}
-            placeholder={placeholder(state.unit, addedLoad, perHand)}
+            placeholder={placeholder(id, state.unit, addedLoad, perHand)}
             onChange={(e) => dispatch({ type: 'SET_LIFT_WEIGHT', id, weight: e.target.value })}
             onBlur={fireLiftEvent}
-            className="font-display w-full bg-transparent py-2.5 text-2xl font-extrabold text-text caret-accent outline-none placeholder:text-textmut/40"
+            className="font-display w-full bg-transparent py-2.5 text-2xl font-extrabold text-text caret-accent outline-none placeholder:text-textmut/25"
             style={{ minHeight: 50 }}
           />
           <span className="font-mono ml-2 shrink-0 text-sm font-bold uppercase text-textmut">
@@ -134,22 +161,22 @@ export function LiftCard({ id }: { id: LiftId }) {
 
         <div className="flex shrink-0 items-center rounded-xl border border-line bg-raised">
           <button
-            aria-label="Fewer reps"
+            aria-label={`Fewer ${name} reps`}
             onClick={() => setReps(-1)}
             disabled={draft.reps <= 1}
-            className="flex h-full w-10 items-center justify-center text-xl font-bold text-text2 disabled:text-textmut/40"
+            className="flex h-full w-11 items-center justify-center text-xl font-bold text-text2 disabled:text-textmut/40"
           >
             −
           </button>
-          <div className="flex w-12 flex-col items-center justify-center px-1">
+          <div className="flex w-11 flex-col items-center justify-center px-1" aria-live="polite">
             <span className="font-display text-xl font-extrabold leading-none text-text">{draft.reps}</span>
             <span className="font-mono mt-0.5 text-[10px] uppercase text-textmut">reps</span>
           </div>
           <button
-            aria-label="More reps"
+            aria-label={`More ${name} reps`}
             onClick={() => setReps(1)}
             disabled={draft.reps >= MAX_REPS}
-            className="flex h-full w-10 items-center justify-center text-xl font-bold text-text2 disabled:text-textmut/40"
+            className="flex h-full w-11 items-center justify-center text-xl font-bold text-text2 disabled:text-textmut/40"
           >
             +
           </button>

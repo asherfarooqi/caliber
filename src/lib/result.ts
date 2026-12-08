@@ -26,9 +26,9 @@ import {
   type RankUp,
   type ScoreContext,
 } from './scoring';
-import { fromKg, roundWeight, toKg, type Unit } from './units';
+import { fromKg, toKg, type Unit } from './units';
 import { classify, type Classification } from './classify';
-import { isLiftEntered, parseNum, type QuizState } from '../state/quizReducer';
+import { ageValid, bodyweightValid, isLiftEntered, parseNum, type QuizState } from '../state/quizReducer';
 
 export interface ResolvedInput {
   sex: Sex;
@@ -74,14 +74,14 @@ const PEAK_HI = 34;
 /** Convert the live onboarding state into resolved, kg-based scoring input. */
 export function resolveQuiz(state: QuizState): ResolvedInput | null {
   if (!state.sex || !state.population) return null;
-  const age = parseNum(state.age);
+  if (!ageValid(state.age) || !bodyweightValid(state.bodyweight, state.unit)) return null;
+  const age = Math.round(parseNum(state.age));
   const bw = parseNum(state.bodyweight);
-  if (!Number.isFinite(age) || !Number.isFinite(bw) || bw <= 0) return null;
 
   const entries: LiftEntry[] = [];
   for (const id of state.order) {
     const draft = state.lifts[id];
-    if (!isLiftEntered(id, draft)) continue;
+    if (!isLiftEntered(id, draft, state.unit)) continue;
     entries.push({
       id,
       weightKg: toKg(parseNum(draft!.weight), state.unit),
@@ -151,17 +151,36 @@ export function buildResult(input: ResolvedInput): IronRankResult {
   };
 }
 
+/** The same lifter, ranked against a different comparison population. */
+export function repopulate(result: IronRankResult, population: Population): IronRankResult {
+  if (result.input.population === population) return result;
+  return buildResult({ ...result.input, population });
+}
+
 /** Formatted closest rank-up line, e.g. "+8KG Bench → Elite". Null if none. */
 export function rankUpLabel(result: IronRankResult): string | null {
   const { rankUp, input } = result;
   if (!rankUp) return null;
-  const delta = Math.ceil(roundWeight(fromKg(rankUp.deltaKg, input.unit), input.unit));
+  const delta = Math.max(1, Math.ceil(fromKg(rankUp.deltaKg, input.unit)));
   return `+${delta}${input.unit.toUpperCase()} ${LIFT_BY_ID[rankUp.id].short} → ${rankUp.nextTier}`;
+}
+
+/** Plain-language version for the result screen: what to do, not a code. */
+export function rankUpSentence(result: IronRankResult): string | null {
+  const { rankUp, input } = result;
+  if (!rankUp) return null;
+  const delta = Math.max(1, Math.ceil(fromKg(rankUp.deltaKg, input.unit)));
+  const entry = input.entries.find((e) => e.id === rankUp.id);
+  const reps = entry ? entry.reps : 1;
+  const name = LIFT_BY_ID[rankUp.id].name.toLowerCase();
+  const set = reps > 1 ? ` for the same ${reps} reps` : '';
+  return `Add ${delta} ${input.unit} to your ${name}${set} and it reaches ${rankUp.nextTier}.`;
 }
 
 /** "stronger than X%" -> "top Y%" (the flex framing). */
 export function topPercent(percentile: number): string {
-  const top = Math.max(0.1, 100 - percentile);
+  // Bounded both ways: never "top 0%" and never the meaningless "top 100%".
+  const top = Math.min(99, Math.max(0.1, 100 - percentile));
   return top >= 10 ? `top ${Math.round(top)}%` : `top ${top.toFixed(1)}%`;
 }
 

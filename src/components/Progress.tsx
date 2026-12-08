@@ -3,7 +3,8 @@ import { goToLanding } from '../lib/nav';
 
 /** Molten fill on a steel track. Advances across the input steps (§2). */
 export function Progress({ step, total }: { step: number; total: number }) {
-  const pct = Math.round(((step + 1) / total) * 100);
+  // Half-filled on the last step: the bar completes on reveal, not on arrival.
+  const pct = Math.round(((step + 0.5) / total) * 100);
   return (
     <div className="flex items-center gap-3">
       <a

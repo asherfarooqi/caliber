@@ -18,6 +18,7 @@ export function resultEventProps(result: IronRankResult): Props {
     const entered = new Set(input.entries.map((e) => e.id));
     return {
       archetype: archetype ? ARCHETYPES[archetype.id].name : 'none',
+      has_archetype: !!archetype,
       strength_score: composite.strengthScore,
       percentile: Math.round(composite.overallPct),
       tier: composite.overallTier,
@@ -45,6 +46,7 @@ export function shareEventProps(result: IronRankResult): Props {
     const { composite, archetype } = result;
     return {
       archetype: archetype ? ARCHETYPES[archetype.id].name : 'none',
+      has_archetype: !!archetype,
       strength_score: composite.strengthScore,
       percentile: Math.round(composite.overallPct),
       tier: composite.overallTier,

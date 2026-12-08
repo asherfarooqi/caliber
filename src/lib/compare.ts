@@ -4,7 +4,7 @@
  * no backend: both results come from URL state.
  */
 import { LIFT_BY_ID, type LiftId } from '../data/standards';
-import type { IronRankResult } from './result';
+import { repopulate, type IronRankResult } from './result';
 
 export type Outcome = 'win' | 'lose' | 'tie';
 
@@ -34,7 +34,10 @@ const VERDICT: Record<Outcome, string> = {
   tie: 'Dead even',
 };
 
-export function compareResults(you: IronRankResult, them: IronRankResult): Compare {
+export function compareResults(you: IronRankResult, themRaw: IronRankResult): Compare {
+  // Same yardstick for both: the rival is re-ranked against YOUR comparison
+  // group, so toggling "Everyone" can't rig a head-to-head.
+  const them = repopulate(themRaw, you.input.population);
   const youScore = you.composite.strengthScore;
   const themScore = them.composite.strengthScore;
   const outcome: Outcome = youScore > themScore ? 'win' : youScore < themScore ? 'lose' : 'tie';

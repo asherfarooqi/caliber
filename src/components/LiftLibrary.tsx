@@ -10,7 +10,7 @@ import {
   type BodyPart,
   type LiftMeta,
 } from '../data/standards';
-import { isLiftEntered } from '../state/quizReducer';
+import { hasScoredEntry, isLiftEntered, parseNum } from '../state/quizReducer';
 import { LiftCard } from './LiftCard';
 
 /** Fuzzy score: substring on name/aliases (primary) + per-word + reverse-alias. */
@@ -97,11 +97,13 @@ export function LiftLibrary() {
     const set = new Set<'upper' | 'lower'>();
     for (const id of state.order) {
       const m = LIFT_BY_ID[id];
-      if (m && m.kind === 'compound' && isLiftEntered(id, state.lifts[id])) set.add(m.group);
+      if (m && m.kind === 'compound' && isLiftEntered(id, state.lifts[id], state.unit)) set.add(m.group);
     }
     return set;
-  }, [state.order, state.lifts]);
-  const hasAnyScored = state.order.some((id) => LIFT_BY_ID[id] && isLiftEntered(id, state.lifts[id]));
+  }, [state.order, state.lifts, state.unit]);
+  const hasAnyScored = hasScoredEntry(state);
+  const hasOnlyUnranked =
+    !hasAnyScored && state.order.some((id) => parseNum(state.lifts[id]?.weight ?? '') > 0);
   const missingGroup: 'upper' | 'lower' | null =
     enteredCompoundGroups.has('upper') && enteredCompoundGroups.has('lower')
       ? null
@@ -112,6 +114,7 @@ export function LiftLibrary() {
           : null;
 
   const add = (id: string) => {
+    trackEvent('lift_library_add', { lift_name: LIFT_BY_ID[id]?.name ?? id, via: q ? 'search' : 'browse' });
     dispatch({ type: 'ADD_LIFT', id });
     setQuery('');
   };
@@ -153,7 +156,7 @@ export function LiftLibrary() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search a lift to add (bench, rdl, lat pulldown…)"
+          placeholder="Add a lift (leg press, rdl, pulldown…)"
           aria-label="Search lifts to add"
           className="w-full bg-transparent px-2 py-3 text-[15px] text-text outline-none placeholder:text-textmut"
         />
@@ -202,6 +205,20 @@ export function LiftLibrary() {
         Don’t do these? Tap <span className="text-text2">×</span> and add what you actually train —
         leg press, hack squat, machine press, anything.
       </p>
+
+      {state.order.length === 0 && (
+        <p role="status" className="px-1 text-center text-[13px] text-text2">
+          No lifts yet — search above or browse the list below.
+        </p>
+      )}
+
+      {/* Explain a disabled Continue: only unranked lifts have numbers so far */}
+      {hasOnlyUnranked && (
+        <p role="status" className="rounded-xl border border-accent/30 bg-accent/5 px-4 py-2.5 text-center text-[13px] text-text2">
+          Add at least one <span className="text-text">ranked</span> lift (bench, squat, deadlift,
+          leg press, pulldown…) to get your card.
+        </p>
+      )}
 
       {/* Soft type-unlock upsell — never blocks finishing */}
       {hasAnyScored && missingGroup && (

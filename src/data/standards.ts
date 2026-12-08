@@ -439,13 +439,16 @@ export const TIER_GLOW: Record<Tier, number> = {
   Untrained: 0.18, Novice: 0.26, Intermediate: 0.34, Advanced: 0.44, Elite: 0.54, 'World Class': 0.64,
 };
 
+/* Verdicts quote the tier's real percentile band (PCT_EDGES): Novice 20–50th,
+ * Intermediate 50–80th, Advanced 80–95th (top 5–20%), Elite 95–99th (top 1–5%),
+ * World Class 99th+ (top 1%). A unit test keeps them in sync. */
 export const TIER_VERDICT: Record<Tier, string> = {
   Untrained: 'Everyone starts here. Go pick up the bar.',
   Novice: 'Foundation laid. Now stack the plates.',
-  Intermediate: 'Stronger than most people who lift. Keep climbing.',
-  Advanced: 'Top 10–30% of lifters. The muscle is earned.',
-  Elite: 'Top 2%. Rarefied air up here.',
-  'World Class': 'Top 0.1%. Genetically gifted or relentless — either way, a freak.',
+  Intermediate: 'Stronger than most. Keep climbing.',
+  Advanced: 'Top 20%. The muscle is earned.',
+  Elite: 'Top 5%. Rarefied air up here.',
+  'World Class': 'Top 1%. Genetically gifted or relentless — either way, a freak.',
 };
 
 export const POP_LABEL: Record<Population, string> = {

@@ -3,6 +3,9 @@ import { APP_NAME, HANDLE, shareHost } from '../config';
 import { trackEvent } from '../lib/analytics';
 import { Shell } from '../components/Shell';
 import { LandingCard } from '../components/LandingCard';
+import { ARCHETYPES, ARCHETYPE_SHOWCASE } from '../data/archetypes';
+
+const TYPES = ARCHETYPE_SHOWCASE.map((id) => ARCHETYPES[id]);
 
 /**
  * The landing route — the one screen ~95% of TikTok traffic bounces from. Its
@@ -68,8 +71,8 @@ export function Landing({ onStart }: { onStart: () => void }) {
             {headline}
           </h1>
           <p className="mt-2.5 text-[16px] leading-snug text-text2">
-            Enter your lifts. Get your <span className="text-text">type</span>, your rank, and the
-            card to prove it.
+            Enter a few lifts. Get your <span className="text-text">lifter type</span>, how you rank
+            for your age and bodyweight, and a card worth posting.
           </p>
 
           <div className="mt-4">
@@ -77,26 +80,41 @@ export function Landing({ onStart }: { onStart: () => void }) {
           </div>
 
           <p className="mt-3 text-center text-[17px] font-bold text-text">
-            11 lifter types. <span className="text-accent">You're one of them.</span>
+            {TYPES.length} lifter types. <span className="text-accent">You're one of them.</span>
           </p>
 
           <div className="mt-3">
             <CtaButton onClick={start}>Find my type →</CtaButton>
           </div>
-          <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · 60 seconds</p>
+          <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · Two quick screens</p>
         </section>
 
         {/* ── Below the fold (kept short) ── */}
         <section className="mt-12 flex flex-col gap-7 pb-12">
-          <div className="flex flex-col gap-2.5">
-            <Step n="1" label="Enter your lifts" />
-            <Step n="2" label="Get your type + rank" />
-            <Step n="3" label="Post your card" />
+          <div>
+            <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-textmut">
+              The {TYPES.length} types
+            </h2>
+            {/* Names only — the taglines are part of the reveal. */}
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2.5">
+              {TYPES.map((t) => (
+                <li key={t.id} className="font-display text-[15px] font-extrabold tracking-tight" style={{ color: t.color }}>
+                  <span aria-hidden className="mr-1.5 font-sans text-[12px]">{t.icon}</span>
+                  {t.name}
+                </li>
+              ))}
+            </ul>
           </div>
 
-          <p className="font-mono text-center text-[11px] leading-relaxed text-textmut">
-            Real standards · Epley 1RM · age &amp; bodyweight adjusted · DOTS
+          <p className="text-center text-[13px] leading-relaxed text-text2">
+            Ranked on published strength standards, adjusted for sex, age and bodyweight.
           </p>
+
+          <div>
+            <CtaButton onClick={() => { trackEvent('clicked_find_your_type', { path: window.location.pathname, cta_location: 'types_list' }); onStart(); }}>
+              Find my type →
+            </CtaButton>
+          </div>
 
           <footer className="flex flex-col items-center gap-1 pt-2">
             <p className="font-display text-sm font-black tracking-tight text-textmut">
@@ -121,16 +139,5 @@ function CtaButton({ children, onClick }: { children: ReactNode; onClick: () => 
     >
       {children}
     </button>
-  );
-}
-
-function Step({ n, label }: { n: string; label: string }) {
-  return (
-    <div className="flex items-center gap-3">
-      <span className="font-mono flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-accent/40 text-[13px] font-bold text-accent">
-        {n}
-      </span>
-      <span className="text-[15px] text-text">{label}</span>
-    </div>
   );
 }

@@ -36,27 +36,35 @@ function useCountUp(target: number, start: boolean, duration = 1000): number {
   return val;
 }
 
-function sexPhrase(result: IronRankResult): string {
-  const sex = result.input.sex === 'male' ? 'male' : 'female';
+/** Who the percentile is against, in plain words ("men who lift"). */
+export function sexPhrase(result: IronRankResult): string {
+  const m = result.input.sex === 'male';
   switch (result.input.population) {
     case 'general':
-      return `${sex} adults`;
+      return m ? 'all men' : 'all women';
     case 'gym':
-      return `${sex} lifters who lift`;
+      return m ? 'men who lift' : 'women who lift';
     case 'serious':
-      return `serious ${sex} lifters`;
+      return m ? 'serious male lifters' : 'serious female lifters';
   }
 }
+
+/** Native card width — the export geometry. FitWidth scales it on small phones. */
+export const CARD_WIDTH = 392;
 
 const ROLL = ARCHETYPE_SHOWCASE.map((id) => ARCHETYPES[id].name);
 
 interface Props {
   result: IronRankResult;
   animate?: boolean;
+  /** Called once the reveal (name roll, score count-up, bars) has finished. */
+  onSettled?: () => void;
+  /** Story export: drop the card's own header/footer (the frame has them). */
+  bare?: boolean;
 }
 
 export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
-  { result, animate = true },
+  { result, animate = true, onSettled, bare = false },
   ref,
 ) {
   const { composite, input, dots, lifts, tracked, archetype } = result;
@@ -89,24 +97,32 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
 
   const score = useCountUp(composite.strengthScore, shouldAnimate && settled);
 
+  // Tell the share buttons when the card is safe to capture.
+  useEffect(() => {
+    if (!settled || !onSettled) return;
+    const t = window.setTimeout(onSettled, shouldAnimate && arch ? 1100 : 0);
+    return () => window.clearTimeout(t);
+  }, [settled, onSettled, shouldAnimate, arch]);
+
   const bwDisplay = `${roundWeight(fromKg(input.bodyweightKg, input.unit), input.unit)}${input.unit.toUpperCase()}`;
   const statsChip = `${input.sex === 'male' ? 'M' : 'F'} · ${input.age} · ${bwDisplay}`;
-  const pct = Math.round(composite.overallPct);
+  // Floor, capped at 99, so "stronger than" never contradicts "top X%" (no "100%").
+  const pct = Math.min(99, Math.floor(composite.overallPct));
   const topTxt = topPercent(composite.overallPct).toUpperCase();
 
   // Headline sizing: long single words ("POWERBUILDER") can't wrap, so shrink.
   const displayName = arch ? (settled ? arch.name : ROLL[rollIdx % ROLL.length]) : '';
   // Sized to the longest unwrappable word so "POWERBUILDER" never clips.
   const longestWord = displayName ? Math.max(...displayName.split(' ').map((w) => w.length)) : 0;
-  const nameSize = longestWord >= 11 ? 33 : longestWord >= 9 ? 40 : 48;
+  const nameSize = longestWord >= 11 ? 31 : longestWord >= 9 ? 38 : 46;
 
   return (
     <div
       ref={ref}
       className="relative overflow-hidden"
       style={{
-        width: 392,
-        background: `radial-gradient(135% 95% at 50% -12%, ${hexToRgba(color, glow * 0.55)} 0%, transparent 55%), linear-gradient(168deg, ${hexToRgba(color, 0.08)} 0%, #141519 42%, #0E0F12 100%)`,
+        width: CARD_WIDTH,
+        background: `radial-gradient(120% 70% at 50% 0%, ${hexToRgba(color, glow * 0.45)} 0%, transparent 62%), #111216`,
         border: '1px solid var(--color-line)',
         borderRadius: 22,
         padding: 24,
@@ -116,7 +132,7 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
       <div aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 4, background: color }} />
 
       {/* Header */}
-      <div className="mt-1 flex items-center justify-between">
+      {!bare && <div className="mt-1 flex items-center justify-between">
         <span className="font-display text-lg font-extrabold tracking-tight">
           {APP_NAME}
           <span style={{ color: 'var(--color-accent)' }}>.</span>
@@ -127,27 +143,25 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
         >
           {statsChip}
         </span>
-      </div>
+      </div>}
 
       {arch ? (
         <>
           {/* Hero identity — name, tagline, percentile dominate; whitespace isolates it */}
-          <div className="relative mt-7 mb-2 flex flex-col items-center text-center">
-            <div
+          <div className="relative mt-6 mb-2 flex flex-col items-center text-center">
+            <p className="font-mono relative text-[10px] uppercase tracking-[0.28em] text-textmut">
+              My lifter type
+            </p>
+            {/* Glyph sits above the name so long names keep their side padding. */}
+            <span
               aria-hidden
-              className="pointer-events-none absolute"
-              style={{
-                width: 392,
-                height: 250,
-                top: -24,
-                background: `radial-gradient(circle at center, ${hexToRgba(color, glow)} 0%, transparent 66%)`,
-              }}
-            />
+              className="relative mt-2 leading-none"
+              style={{ color, fontSize: 26, fontFamily: 'system-ui, sans-serif', visibility: settled ? 'visible' : 'hidden' }}
+            >
+              {arch.icon}
+            </span>
             {/* Archetype headline — the visual hero */}
-            <div className="relative flex items-center justify-center gap-2.5" style={{ minHeight: 60 }}>
-              {settled && (
-                <span style={{ color, fontSize: 36, fontFamily: 'system-ui, sans-serif' }}>{arch.icon}</span>
-              )}
+            <div className="relative mt-1.5 flex items-center justify-center px-1" style={{ minHeight: 60 }}>
               <span
                 key={settled ? 'final' : rollIdx}
                 className={`font-display text-center font-black uppercase leading-[0.92] ${settled ? 'ir-stamp' : ''}`}
@@ -158,24 +172,19 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
             </div>
 
             {/* Tagline — subhead under the name */}
-            <p className="font-display relative mt-2.5 text-2xl font-extrabold tracking-tight" style={{ color }}>
+            <p className="font-display relative mt-2.5 text-xl font-extrabold tracking-tight" style={{ color }}>
               {arch.tagline}
             </p>
 
             {/* Percentile verdict — the headline stat */}
-            <p className="font-display relative mt-5 font-black capitalize leading-none" style={{ color, fontSize: '2.1rem' }}>
+            <p className="font-display relative mt-5 font-black capitalize leading-none" style={{ color: 'var(--color-text)', fontSize: '2.3rem' }}>
               {topTxt.toLowerCase()}
             </p>
             <p className="relative mt-1.5 text-sm text-text2">
               stronger than <span className="font-bold text-text">{pct}%</span> of {sexPhrase(result)}
             </p>
-
-            {/* Rarity — reinforces the flex */}
-            <p className="relative mt-2 text-[13px] text-text2">{arch.rarity}</p>
-
-            {/* Trust badge */}
-            <p className="font-mono relative mt-3 text-[10px] uppercase tracking-wide text-textmut">
-              Based on Epley 1RM · bodyweight-adjusted · age-adjusted
+            <p className="font-mono relative mt-1 text-[10px] uppercase tracking-wide text-textmut">
+              Adjusted for age &amp; bodyweight
             </p>
           </div>
 
@@ -224,7 +233,8 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
                   className="h-full rounded-full"
                   style={{
                     width: settled ? `${Math.max(2, Math.round(l.percentile))}%` : '0%',
-                    background: lc,
+                    // Bars carry the type's colour; the tier is named in text.
+                    background: arch ? color : lc,
                     transition: 'width 900ms cubic-bezier(0.2,0.8,0.2,1)',
                   }}
                 />
@@ -239,22 +249,24 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
               {LIFT_BY_ID[t.id].name}
             </span>
             <span className="font-mono text-[10px] text-textmut">
-              tracked{'  ·  '}{t.ratio.toFixed(2)}× BW
+              not ranked{'  ·  '}
+              {LIFT_BY_ID[t.id].addedLoad
+                ? `+${Math.round(fromKg(t.oneRMkg, input.unit))}${input.unit} added · est. max`
+                : `${t.ratio.toFixed(2)}× BW`}
             </span>
           </div>
         ))}
       </div>
 
       {/* Footer — the challenge + branding for reposts */}
-      <div className="mt-3 border-t border-line pt-3">
-        <p className="font-display text-center text-[15px] font-black tracking-tight" style={{ color }}>
-          Beat my {composite.strengthScore}. → {shareHost()}
-        </p>
-        <div className="mt-1.5 flex items-center justify-between">
-          <span className="font-display text-[11px] font-extrabold tracking-tight text-textmut">{APP_NAME}</span>
-          <span className="font-mono text-[11px] text-textmut">{HANDLE}</span>
+      {!bare && (
+        <div className="mt-3 border-t border-line pt-3 text-center">
+          <p className="font-display text-[15px] font-black tracking-tight" style={{ color }}>
+            Beat my {composite.strengthScore} → {shareHost()}
+          </p>
+          <p className="font-mono mt-1 text-[11px] text-textmut">{HANDLE}</p>
         </div>
-      </div>
+      )}
     </div>
   );
 });
@@ -288,7 +300,7 @@ function TeaserHero({
       <div
         aria-hidden
         className="pointer-events-none absolute"
-        style={{ width: 360, height: 220, top: -20, background: `radial-gradient(circle at center, ${hexToRgba(color, glow)} 0%, transparent 66%)` }}
+        style={{ width: CARD_WIDTH - 32, height: 220, top: -20, background: `radial-gradient(circle at center, ${hexToRgba(color, glow)} 0%, transparent 66%)` }}
       />
       {/* Percentile verdict — the headline stat */}
       <p className="font-display relative text-5xl font-black capitalize leading-none" style={{ color }}>
@@ -302,7 +314,7 @@ function TeaserHero({
         stronger than <span className="font-bold text-text">{pct}%</span> of {sex}
       </p>
       <p className="font-mono relative mt-2 text-[10px] uppercase tracking-wide text-textmut">
-        Based on Epley 1RM · bodyweight-adjusted · age-adjusted
+        Adjusted for age &amp; bodyweight
       </p>
 
       {/* Secondary strip — score / tier demoted */}
