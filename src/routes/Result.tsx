@@ -11,13 +11,13 @@ import { repopulate, topPercent, type IronRankResult } from '../lib/result';
 import { ARCHETYPES, withArticle } from '../data/archetypes';
 import { ResultView } from '../components/ResultView';
 import { ChallengeView } from '../components/ChallengeView';
-import { Shell } from '../components/Shell';
+import { SiteShell } from '../components/SiteShell';
 import { PrimaryButton } from '../components/ui';
-import { APP_NAME } from '../config';
 import { trackEvent } from '../lib/analytics';
 import { resultEventProps } from '../lib/analytics-result';
 import { goToLanding, goToQuiz, stashChallenger, takeChallenger } from '../lib/nav';
 import { clearPersisted, persist, stateFromInput } from '../state/quizReducer';
+import { saveHistory } from '../lib/history-results';
 import type { Population } from '../data/standards';
 
 /**
@@ -65,9 +65,10 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
       if (!result) return;
       const r = repopulate(result, population);
       setResult(r);
+      if (mine) saveHistory(r);
       window.history.replaceState({}, '', withPopulation(params, r));
     },
-    [result, params],
+    [result, params, mine],
   );
 
   const editLifts = () => {
@@ -79,37 +80,18 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
     goToQuiz(1);
   };
 
-  const Header = () => (
-    <div className="pt-5 pb-1 text-center">
-      <a
-        href="/"
-        onClick={(e) => {
-          e.preventDefault();
-          goToLanding();
-        }}
-        aria-label="Caliber home"
-        className="font-display inline-block cursor-pointer text-xl font-black tracking-tight text-text transition-opacity hover:opacity-80"
-      >
-        {APP_NAME}
-        <span className="text-accent">.</span>
-      </a>
-    </div>
-  );
-
   if (!result) {
     return (
-      <Shell>
-        <div className="flex min-h-dvh flex-col items-center justify-center gap-5 text-center">
-          <p className="font-display text-3xl font-black text-text">
-            {APP_NAME}
-            <span className="text-accent">.</span>
-          </p>
-          <p className="text-text2">That result link is broken or incomplete.</p>
+      <SiteShell tab={null}>
+        <div className="flex flex-col items-start gap-5 pt-16">
+          <p className="eyebrow">Broken link</p>
+          <h1 className="font-display text-[56px] font-extrabold uppercase leading-[0.88] text-text">That card didn't load.</h1>
+          <p className="text-text2">The link is broken or incomplete. Ask for it again, or get your own.</p>
           <div className="w-full max-w-[280px]">
-            <PrimaryButton onClick={goToLanding}>Find my type →</PrimaryButton>
+            <PrimaryButton onClick={goToLanding}>Get my type</PrimaryButton>
           </div>
         </div>
-      </Shell>
+      </SiteShell>
     );
   }
 
@@ -120,9 +102,8 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
       onStartQuiz();
     };
     return (
-      <Shell>
-        <Header />
-        <main className="flex-1 py-4">
+      <SiteShell tab={null} hideCta>
+        <main className="py-6">
           <ChallengeView
             challenger={result}
             dared
@@ -134,14 +115,13 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
             }}
           />
         </main>
-      </Shell>
+      </SiteShell>
     );
   }
 
   return (
-    <Shell>
-      <Header />
-      <main className="flex-1 py-4 pb-10">
+    <SiteShell tab={mine ? 'me' : null} hideCta={!viewer}>
+      <main className="py-6">
         {viewer && <ViewerIntro result={result} opponent={opponent} />}
         <ResultView
           viewer={viewer ? {
@@ -163,7 +143,7 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
           animate={false}
         />
       </main>
-    </Shell>
+    </SiteShell>
   );
 }
 
@@ -171,11 +151,9 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
 function ViewerIntro({ result, opponent }: { result: IronRankResult; opponent: IronRankResult | null }) {
   const arch = result.archetype ? ARCHETYPES[result.archetype.id] : null;
   return (
-    <div className="mb-4 text-center">
-      <p className="font-mono text-xs font-bold uppercase tracking-[0.25em] text-accent">
-        {opponent ? 'A Caliber head-to-head' : 'Someone shared their Caliber'}
-      </p>
-      <h1 className="font-display mt-2 text-[1.7rem] font-black leading-[1.05] tracking-tight text-text">
+    <div className="mb-6">
+      <p className="eyebrow">{opponent ? 'A Caliber head-to-head' : 'Someone shared their Caliber'}</p>
+      <h1 className="font-display mt-2 text-[44px] font-extrabold uppercase leading-[0.9] text-text">
         {opponent
           ? 'Who’s actually stronger?'
           : `They’re ${arch ? withArticle(arch.name) : topPercent(result.composite.overallPct)}. What are you?`}

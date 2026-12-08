@@ -166,7 +166,7 @@ export function challengeLink(
  * ----------------------------------------------------------------------------- */
 
 const OWN_KEY = 'caliber_own_v1';
-const OWN_MAX = 8;
+const OWN_MAX = 20; // matches the My card history
 
 export function inputKey(input: ResolvedInput): string {
   const L = input.entries.map((e) => `${e.id}~${r2(e.weightKg)}~${e.reps}`).join(',');

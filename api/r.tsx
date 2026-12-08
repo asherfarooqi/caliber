@@ -51,16 +51,16 @@ export default async function handler(req: Request): Promise<Response> {
 
   // Lead with identity + percentile, not the raw score.
   const title = !dared && archName && vsName
-    ? `${archName} vs ${vsName} — CALIBER head-to-head`
+    ? `${archName} vs ${vsName} | Caliber head-to-head`
     : dared && archName
-    ? `${/^The /.test(archName) ? archName : `A ${archName}`} challenged you — CALIBER`
+    ? `${/^The /.test(archName) ? archName : `A ${archName}`} challenged you | Caliber`
     : archName
-    ? `${archName}${topLabel ? ` · ${topLabel}` : ''} — CALIBER`
+    ? `${archName}${topLabel ? ` · ${topLabel}` : ''} | Caliber`
     : topLabel
-      ? `${topLabel} lifter — CALIBER`
-      : 'CALIBER — What kind of lifter are you?';
+      ? `${topLabel} lifter | Caliber`
+      : 'Caliber | What kind of lifter are you?';
   const desc = !dared && archName && vsName
-    ? 'The challenge was answered. See who came out on top — then find your own lifter type.'
+    ? 'The challenge was answered. See who came out on top, then find your own lifter type.'
     : dared && topLabel
     ? `${topLabel} for their age and bodyweight. Think you can beat them? Find your lifter type.`
     : Number.isFinite(pct)
@@ -91,7 +91,7 @@ export default async function handler(req: Request): Promise<Response> {
     `<meta property="og:image" content="${image}" />`,
     `<meta property="og:image:width" content="1200" />`,
     `<meta property="og:image:height" content="630" />`,
-    `<meta property="og:image:alt" content="${esc(archName ? `${archName} — a Caliber lifter type` : 'Caliber — what kind of lifter are you?')}" />`,
+    `<meta property="og:image:alt" content="${esc(archName ? `${archName}, a Caliber lifter type` : 'Caliber: what kind of lifter are you?')}" />`,
     `<meta name="twitter:card" content="summary_large_image" />`,
     `<meta name="twitter:image" content="${image}" />`,
     `<meta name="twitter:title" content="${esc(title)}" />`,

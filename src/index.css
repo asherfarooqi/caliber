@@ -1,31 +1,54 @@
 @import 'tailwindcss';
 
+@import '@fontsource-variable/big-shoulders-display';
+@import '@fontsource-variable/instrument-sans/wdth.css';
+
 /* ------------------------------------------------------------------ *
- * CALIBER design tokens (§7). Contrast-checked against --bg/--surface.
- * No readable text color below --color-textmut (#9CA3AE, ~6:1) ever.
+ * CALIBER design tokens. One brand colour (chalk on iron), one signal
+ * red for the wordmark dot and errors. Colour otherwise belongs to the
+ * lifter types, and only on their own card or page.
+ * Contrast-checked: no readable text below --color-textmut (~5.8:1).
  * ------------------------------------------------------------------ */
 @theme {
-  --color-bg: #0e0f12; /* base */
-  --color-surface: #16181c; /* cards */
-  --color-raised: #1c2026; /* inputs */
-  --color-line: #2a2d33; /* borders */
-  --color-text: #f5f6f8; /* PRIMARY text — ~15:1 on bg */
-  --color-text2: #c2c8d2; /* secondary/body — ~9:1 */
-  --color-textmut: #9ca3ae; /* ~6:1 — tiny captions/labels only */
-  --color-accent: #ff7a2e; /* molten brand */
-  --color-accent-dim: #c85e22;
+  --color-bg: #0b0b0c; /* iron */
+  --color-surface: #141415; /* panels */
+  --color-raised: #1c1c1e; /* inputs */
+  --color-line: #2a2a2d; /* rules + borders */
+  --color-text: #f3f1ec; /* chalk — ~17:1 on bg */
+  --color-text2: #c4c0b8; /* body — ~11:1 */
+  --color-textmut: #8f8b84; /* captions only — ~5.8:1 */
+  --color-accent: #f3f1ec; /* primary actions: chalk buttons, ink text */
+  --color-accent-dim: #d9d5cc;
+  --color-ink: #0b0b0c; /* text on chalk or a type colour */
+  --color-signal: #ff4a3d; /* wordmark dot, errors, live states */
 
-  --font-display: 'Archivo', 'Arial Narrow', sans-serif;
-  --font-ui: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'Space Mono', ui-monospace, monospace;
+  --font-display: 'Big Shoulders Display Variable', 'Arial Narrow', sans-serif;
+  --font-ui: 'Instrument Sans Variable', system-ui, sans-serif;
+  --font-mono: 'Instrument Sans Variable', system-ui, sans-serif;
 
-  --radius-card: 18px;
+  --radius-card: 20px;
 }
 
-/* Display type uses the Expanded (width 125) Archivo instances. */
+/* Display type: compressed athletic caps. Tight, never letter-spaced out. */
 .font-display {
-  font-stretch: 125%;
-  letter-spacing: -0.01em;
+  letter-spacing: 0;
+  font-feature-settings: 'tnum' 1;
+}
+/* Labels and data: the UI face with tabular figures (no monospace costume). */
+.font-mono {
+  font-variant-numeric: tabular-nums;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+/* The one small-caps label style, used sparingly. */
+.eyebrow {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--color-textmut);
 }
 
 html,
@@ -43,17 +66,14 @@ body {
   text-rendering: optimizeLegibility;
 }
 
-/* Subtle brushed-steel atmosphere on the base canvas. */
+/* Flat iron canvas. Depth comes from type and contrast, not glow. */
 .app-bg {
-  background:
-    radial-gradient(120% 80% at 50% -10%, rgba(255, 122, 46, 0.06), transparent 60%),
-    radial-gradient(80% 60% at 80% 110%, rgba(95, 176, 236, 0.04), transparent 60%),
-    var(--color-bg);
+  background: var(--color-bg);
 }
 
 /* Visible keyboard focus everywhere (§8). Pointer users don't see it. */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
+  outline: 2px solid var(--color-text);
   outline-offset: 2px;
   border-radius: 6px;
 }

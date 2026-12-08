@@ -12,7 +12,9 @@ import { ResultView } from '../components/ResultView';
 import { Shell } from '../components/Shell';
 import { buildResult, repopulate, resolveQuiz, type IronRankResult } from '../lib/result';
 import { decodeResult, rememberOwn, resultPathVs } from '../lib/share';
-import { navState, peekChallenger, pushQuizStep, takeChallenger } from '../lib/nav';
+import { saveHistory } from '../lib/history-results';
+import { SiteShell } from '../components/SiteShell';
+import { QUIZ_PATH, navState, peekChallenger, pushQuizStep, takeChallenger } from '../lib/nav';
 import type { Population } from '../data/standards';
 
 const STEP_COMPONENTS = [Profile, Lifts];
@@ -51,7 +53,7 @@ function QuizFlow() {
   useEffect(() => {
     if (state.step > 0 && !isStepValid({ ...state, step: 0 })) {
       dispatch({ type: 'GOTO', step: 0 });
-      window.history.replaceState({ cal: 'quiz', step: 0 }, '', '/');
+      window.history.replaceState({ cal: 'quiz', step: 0 }, '', QUIZ_PATH);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -108,7 +110,7 @@ function QuizFlow() {
     } else {
       const step = state.step - 1;
       dispatch({ type: 'GOTO', step });
-      window.history.replaceState({ cal: 'quiz', step }, '', '/');
+      window.history.replaceState({ cal: 'quiz', step }, '', QUIZ_PATH);
     }
   };
 
@@ -125,6 +127,7 @@ function QuizFlow() {
     const fromStash = challengerEnc ? decodeResult(new URLSearchParams(challengerEnc)) : null;
     const opp = fromStash ?? opponent;
     rememberOwn(input);
+    saveHistory(r);
     setResult(r);
     setOpponent(opp);
     trackEvent('result_generated', {
@@ -151,7 +154,7 @@ function QuizFlow() {
     setResult(null);
     setOpponent(null);
     takeChallenger();
-    window.history.pushState({ cal: 'quiz', step: 0 }, '', '/');
+    window.history.pushState({ cal: 'quiz', step: 0 }, '', QUIZ_PATH);
     setPhase('quiz');
     window.scrollTo(0, 0);
   };
@@ -161,6 +164,7 @@ function QuizFlow() {
       if (!result) return;
       const r = repopulate(result, population);
       dispatch({ type: 'SET_POPULATION', population });
+      saveHistory(r);
       setResult(r);
       window.history.replaceState({}, '', resultPathVs(r, opponent));
     },
@@ -177,8 +181,8 @@ function QuizFlow() {
 
   if (phase === 'result' && result) {
     return (
-      <Shell>
-        <div className="pt-4 pb-10">
+      <SiteShell tab="me" hideCta>
+        <div className="pt-6">
           <ResultView
             result={result}
             opponent={opponent}
@@ -187,7 +191,7 @@ function QuizFlow() {
             onPopulationChange={changePopulation}
           />
         </div>
-      </Shell>
+      </SiteShell>
     );
   }
 
@@ -215,16 +219,16 @@ function QuizFlow() {
 
       <div className="sticky bottom-0 -mx-5 border-t border-line bg-bg/95 px-5 pt-4 backdrop-blur pb-[max(1.25rem,env(safe-area-inset-bottom))]">
         {!valid && (
-          <p className="mb-2.5 text-center text-[12px] text-textmut">
+          <p className="mb-2.5 text-center text-[13px] text-textmut">
             {state.step === 0
               ? 'Pick sex, then enter bodyweight and age.'
               : 'Enter a weight for at least one ranked lift.'}
           </p>
         )}
         <div className="flex gap-2.5">
-          {state.step > 0 && <GhostButton onClick={onBack}>Back</GhostButton>}
+          {state.step > 0 && <GhostButton onClick={onBack} className="shrink-0">Back</GhostButton>}
           <PrimaryButton onClick={onContinue} disabled={!valid}>
-            {isLast ? 'Reveal my type →' : 'Continue'}
+            {isLast ? 'Reveal my type' : 'Continue'}
           </PrimaryButton>
         </div>
       </div>

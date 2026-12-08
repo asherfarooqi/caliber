@@ -427,12 +427,13 @@ export const DOTS_FEMALE = {
 /* ------------------------------- Tier presentation ---------------------------- */
 
 export const TIER_COLOR: Record<Tier, string> = {
-  Untrained: '#AEB4BF',
-  Novice: '#5FB0EC',
-  Intermediate: '#E6EAF1',
-  Advanced: '#F4B23E',
-  Elite: '#FF7A2E',
-  'World Class': '#FFD45E',
+  // A quiet chalk ramp; only the top two tiers earn a colour (competition gold).
+  Untrained: '#8F8B84',
+  Novice: '#B4B0A8',
+  Intermediate: '#D8D4CC',
+  Advanced: '#F3F1EC',
+  Elite: '#F5C518',
+  'World Class': '#F5C518',
 };
 
 export const TIER_GLOW: Record<Tier, number> = {

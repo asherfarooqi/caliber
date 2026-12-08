@@ -1,4 +1,13 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/r", "destination": "/api/r" }]
+  "rewrites": [
+    {
+      "source": "/r",
+      "destination": "/api/r"
+    },
+    {
+      "source": "/((?!api/|og/|assets/).*)",
+      "destination": "/index.html"
+    }
+  ]
 }

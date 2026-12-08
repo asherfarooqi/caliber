@@ -54,15 +54,15 @@ export function LiftCard({ id }: { id: LiftId }) {
     const wc = effectiveThresholds(state.sex!, id, 'gym')[4];
     const implausible = res.adjustedRatio > wc * 1.25;
     const affirm = implausible
-      ? { text: `That would beat world records — double-check the weight and that you meant ${state.unit}.`, cls: 'text-accent' }
+      ? { text: `That would beat world records. Double-check the weight and that you meant ${state.unit}.`, cls: 'text-signal' }
       : res.percentile >= 80
-        ? { text: '✓ Strong number — top of the pack.', cls: 'text-text' }
+        ? { text: 'Strong number. Top of the pack.', cls: 'text-text' }
         : res.percentile >= 40
           ? { text: 'Solid. Right in the mix.', cls: 'text-text2' }
           : { text: 'Logged. That’s your baseline to beat.', cls: 'text-textmut' };
     readout = (
       <>
-        <p className="font-mono mt-2.5 text-[13px] text-text2">
+        <p className="tnum mt-2.5 text-[13px] text-text2">
           ≈ <span className="text-text">{formatWeight(est1rm, state.unit)}</span> est. 1RM
           <span className="mx-1.5 text-line">·</span>
           {ratio.toFixed(2)}× BW
@@ -74,14 +74,14 @@ export function LiftCard({ id }: { id: LiftId }) {
     );
   } else if (tooHeavy) {
     readout = (
-      <p role="alert" className="mt-2.5 text-[13px] text-accent">
-        That’s over {state.unit === 'kg' ? `${LIFT_MAX_KG} kg` : `${Math.round(fromKg(LIFT_MAX_KG, 'lb'))} lb`} — check the number.
+      <p role="alert" className="mt-2.5 text-[13px] text-signal">
+        That’s over {state.unit === 'kg' ? `${LIFT_MAX_KG} kg` : `${Math.round(fromKg(LIFT_MAX_KG, 'lb'))} lb`}. Check the number.
       </p>
     );
   } else if (!ranked) {
     readout = (
-      <p className="font-mono mt-2.5 text-[13px] text-textmut">
-        {custom ? 'Logged — no verified standard yet, so it won’t affect your rank.' : 'No verified standard yet — shown on your card, not ranked.'}
+      <p className="tnum mt-2.5 text-[13px] text-textmut">
+        {custom ? 'Logged. No verified standard yet, so it won’t affect your rank.' : 'No verified standard yet. Shown on your card, not ranked.'}
       </p>
     );
   }
@@ -116,15 +116,15 @@ export function LiftCard({ id }: { id: LiftId }) {
       <div className="flex items-start justify-between gap-2">
         <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-2">
-            <span className="font-mono min-w-0 break-words text-sm font-bold uppercase tracking-wide text-text [overflow-wrap:anywhere]">{name}</span>
+            <span className="min-w-0 break-words text-[16px] font-semibold text-text [overflow-wrap:anywhere]">{name}</span>
             {!ranked && (
-              <span className="font-mono rounded bg-raised px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-textmut">
+              <span className="rounded bg-raised px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-textmut">
                 tracked · not ranked
               </span>
             )}
           </div>
           {hint && (
-            <span className="font-mono text-[10px] uppercase tracking-wide text-textmut">{hint}</span>
+            <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-textmut">{hint}</span>
           )}
         </div>
         <button
@@ -133,14 +133,14 @@ export function LiftCard({ id }: { id: LiftId }) {
             trackEvent('lift_removed', { lift_name: name, had_weight: hasWeight });
             dispatch({ type: 'REMOVE_LIFT', id });
           }}
-          className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-md text-xl leading-none text-textmut transition-colors hover:text-accent"
+          className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-full text-xl leading-none text-textmut transition-colors hover:text-text"
         >
           ×
         </button>
       </div>
 
       <div className="mt-2.5 flex items-stretch gap-2.5">
-        <div className="flex flex-1 items-center rounded-xl border border-line bg-raised px-4 focus-within:border-accent">
+        <div className="flex flex-1 items-center rounded-xl border border-line bg-raised px-4 transition-colors focus-within:border-text">
           <input
             type="number"
             inputMode="decimal"
@@ -151,10 +151,10 @@ export function LiftCard({ id }: { id: LiftId }) {
             placeholder={placeholder(id, state.unit, addedLoad, perHand)}
             onChange={(e) => dispatch({ type: 'SET_LIFT_WEIGHT', id, weight: e.target.value })}
             onBlur={fireLiftEvent}
-            className="font-display w-full bg-transparent py-2.5 text-2xl font-extrabold text-text caret-accent outline-none placeholder:text-textmut/25"
+            className="font-display w-full bg-transparent py-2 text-[32px] font-bold leading-none text-text outline-none placeholder:text-textmut/30"
             style={{ minHeight: 50 }}
           />
-          <span className="font-mono ml-2 shrink-0 text-sm font-bold uppercase text-textmut">
+          <span className="tnum ml-2 shrink-0 text-sm font-semibold uppercase text-textmut">
             {state.unit}
           </span>
         </div>
@@ -169,8 +169,8 @@ export function LiftCard({ id }: { id: LiftId }) {
             −
           </button>
           <div className="flex w-11 flex-col items-center justify-center px-1" aria-live="polite">
-            <span className="font-display text-xl font-extrabold leading-none text-text">{draft.reps}</span>
-            <span className="font-mono mt-0.5 text-[10px] uppercase text-textmut">reps</span>
+            <span className="font-display text-[26px] font-bold leading-none text-text">{draft.reps}</span>
+            <span className="mt-0.5 text-[11px] font-semibold uppercase text-textmut">reps</span>
           </div>
           <button
             aria-label={`More ${name} reps`}
@@ -184,8 +184,8 @@ export function LiftCard({ id }: { id: LiftId }) {
       </div>
 
       {draft.reps >= MAX_REPS && (
-        <p className="font-mono mt-2 text-[11px] leading-snug text-textmut">
-          Capped at {MAX_REPS} — past this, a 1-rep-max estimate isn’t accurate. Enter a heavier set
+        <p className="mt-2 text-[12px] leading-snug text-textmut">
+          Capped at {MAX_REPS}. Past this, a 1-rep-max estimate isn’t accurate. Enter a heavier set
           for a true read.
         </p>
       )}
