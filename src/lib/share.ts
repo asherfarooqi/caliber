@@ -223,7 +223,7 @@ export function newShareId(): string {
   }
 }
 
-export function tagShareUrl(url: string, medium: 'challenge' | 'verdict', sid: string): string {
+export function tagShareUrl(url: string, medium: 'challenge' | 'verdict' | 'wrapped', sid: string): string {
   const u = new URL(url);
   u.searchParams.set('sid', sid);
   u.searchParams.set('utm_source', 'caliber_share');

@@ -160,6 +160,34 @@ input[type='number'] {
   animation: ir-fade-up 0.45s ease-out both;
 }
 
+/* Wrapped story: lines rise in one after another; the progress bar fills. */
+@keyframes wr-in {
+  from {
+    transform: translateY(14px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.wr-in {
+  animation: wr-in 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes wr-progress {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+.wr-progress {
+  animation-name: wr-progress;
+  animation-timing-function: linear;
+  animation-fill-mode: both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

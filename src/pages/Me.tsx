@@ -5,6 +5,8 @@ import { FitWidth } from '../components/FitWidth';
 import { Link } from '../components/Link';
 import { ON_COLOR, TypeMark, typeBlock } from '../components/brand';
 import { RoadToType, ClubsPanel } from '../components/Progression';
+import { WrappedBand } from '../components/WrappedBand';
+import { clearLastWrapped } from '../lib/season';
 import { ARCHETYPES, typeSlug } from '../data/archetypes';
 import { LIFT_BY_ID } from '../data/standards';
 import { historyResults } from '../lib/history-results';
@@ -111,6 +113,7 @@ export function Me({ onStart }: { onStart: () => void }) {
       )}
 
       <div className="mt-6 flex flex-col gap-4">
+        <WrappedBand from="me" nowQ={latest.q} />
         <RoadToType result={r} source="me" />
         <ClubsPanel result={r} />
       </div>
@@ -160,6 +163,7 @@ export function Me({ onStart }: { onStart: () => void }) {
               if (!window.confirm('Remove every saved card from this device?')) return;
               clearHistory();
               clearGoal();
+              clearLastWrapped();
               setGoal(null);
               setVersion((v) => v + 1);
               trackEvent('history_cleared', {});
