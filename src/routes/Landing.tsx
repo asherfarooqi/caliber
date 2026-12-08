@@ -9,6 +9,7 @@ import { TypeTile } from '../components/TypeTile';
 import { CARD_WIDTH } from '../components/CardFace';
 import { ARCHETYPES, ARCHETYPE_SHOWCASE, withArticle, type ArchetypeId } from '../data/archetypes';
 import { latestSummary } from '../lib/history';
+import { lastWrapped, season, seasonYear } from '../lib/season';
 
 const TYPES = ARCHETYPE_SHOWCASE.map((id) => ARCHETYPES[id]);
 const CYCLE_MS = 2800;
@@ -63,6 +64,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
     row.scrollTo({ left: Math.max(0, left), behavior: 'smooth' });
   }, [idx]);
   const [mine] = useState(latestSummary);
+  const [wrapped] = useState(() => ({ s: season(seasonYear()), last: lastWrapped() }));
 
   useEffect(() => {
     trackEvent('homepage_view', {
@@ -137,6 +139,16 @@ export function Landing({ onStart }: { onStart: () => void }) {
       {/* Hero: the question, the one CTA, the real card */}
       <section className="grid grid-cols-1 gap-10 pt-8 md:pt-14 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-16 lg:pt-16">
         <div>
+          <Link
+            to={wrapped.last ?? '/wrapped'}
+            onClick={() => trackEvent('wrapped_cta_clicked', { from: 'home', has_wrapped: !!wrapped.last })}
+            className="mb-6 inline-flex items-center gap-2.5 rounded-full border border-[#34312c] py-1.5 pl-1.5 pr-4 text-[14px] font-semibold text-text transition-colors hover:border-textmut"
+          >
+            <span className="rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-[0.06em]" style={{ background: 'var(--color-gold)', color: 'var(--color-ink)' }}>
+              New
+            </span>
+            {wrapped.last ? `Your ${wrapped.s.title}` : `Caliber ${wrapped.s.title}`}
+          </Link>
           <p className="eyebrow">Ranked for your age and bodyweight</p>
           <h1
             className="font-display mt-3 font-semibold text-text"

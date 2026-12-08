@@ -6,6 +6,10 @@
       "destination": "/api/r"
     },
     {
+      "source": "/wrapped",
+      "destination": "/api/r"
+    },
+    {
       "source": "/((?!api/|og/|assets/).*)",
       "destination": "/index.html"
     }

@@ -14,6 +14,7 @@ export type Route =
   | { name: 'type'; id: ArchetypeId }
   | { name: 'standards'; tool: StandardsTool }
   | { name: 'me' }
+  | { name: 'wrapped' }
   | { name: 'notfound' };
 
 export type Tab = 'home' | 'types' | 'standards' | 'me';
@@ -25,6 +26,8 @@ export type StandardsTool = (typeof STANDARDS_TOOLS)[number];
 export function parseRoute(pathname: string, search: string, state: unknown): Route {
   const path = pathname.replace(/\/+$/, '') || '/';
   const params = new URLSearchParams(search);
+  // Wrapped links carry a full result too, so this goes before the /r fallback.
+  if (path === '/wrapped') return { name: 'wrapped' };
   // /r is the result route; "/?s=…&L=…" is the edge function's fallback form.
   if (path === '/r' || (params.has('s') && params.has('L'))) return { name: 'result' };
   if (path === '/test') return { name: 'quiz' };

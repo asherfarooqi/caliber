@@ -26,6 +26,41 @@ export const ARCH_NAME: Record<string, string> = {
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 
+/**
+ * Title and description for a Wrapped link, or null for any other link.
+ * Reads only the denormalized params (ar, sc) of both sides: no scoring here.
+ */
+export function wrappedMeta(params: URLSearchParams): { title: string; desc: string } | null {
+  const raw = params.get('then');
+  if (raw === null) return null;
+  let then: URLSearchParams;
+  try {
+    then = new URLSearchParams(raw);
+  } catch {
+    return null;
+  }
+  const y = Math.round(Number(params.get('y')));
+  const label = params.get('y') && y >= 2024 && y <= 2100 ? `Caliber Wrapped ${y}` : 'Caliber then vs now';
+  const nowName = ARCH_NAME[params.get('ar') ?? ''] ?? null;
+  const thenName = ARCH_NAME[then.get('ar') ?? ''] ?? null;
+  const a = Number(then.get('sc'));
+  const b = Number(params.get('sc'));
+  const d = Number.isFinite(a) && Number.isFinite(b) && then.get('sc') && params.get('sc') ? Math.round(b - a) : null;
+  const article = (n: string) => (/^The /.test(n) ? n.replace(/^The /, 'the ') : `${/^[AEIOU]/.test(n) ? 'an' : 'a'} ${n}`);
+  const change =
+    thenName && nowName && thenName !== nowName
+      ? `${thenName} to ${nowName}`
+      : nowName
+        ? `Still ${article(nowName)}`
+        : null;
+  const title = change ? `${change} | ${label}` : label;
+  const desc =
+    d !== null && d >= 10
+      ? `+${d} Strength Score this year, adjusted for age and bodyweight. ${y ? 'Where were you in January?' : 'Where did you start?'}`
+      : 'Two sets of lifts, then and now, lift by lift. What does your year look like?';
+  return { title, desc };
+}
+
 export default async function handler(req: Request): Promise<Response> {
   const url = new URL(req.url);
   const origin = url.origin;
@@ -50,7 +85,7 @@ export default async function handler(req: Request): Promise<Response> {
   }
 
   // Lead with identity + percentile, not the raw score.
-  const title = !dared && archName && vsName
+  let title = !dared && archName && vsName
     ? `${archName} vs ${vsName} | Caliber head-to-head`
     : dared && archName
     ? `${/^The /.test(archName) ? archName : `A ${archName}`} challenged you | Caliber`
@@ -59,14 +94,23 @@ export default async function handler(req: Request): Promise<Response> {
     : topLabel
       ? `${topLabel} lifter | Caliber`
       : 'Caliber | What kind of lifter are you?';
-  const desc = !dared && archName && vsName
+  let desc = !dared && archName && vsName
     ? 'The challenge was answered. See who came out on top, then find your own lifter type.'
     : dared && topLabel
     ? `${topLabel} for their age and bodyweight. Think you can beat them? Find your lifter type.`
     : Number.isFinite(pct)
     ? `Stronger than ${Math.round(pct)}% of lifters, adjusted for age & bodyweight. What kind of lifter are you?`
     : "Find your lifter type and your rank. What's your Caliber?";
-  const canonical = `https://caliberlifts.app/r${url.search}`;
+  let canonical = `https://caliberlifts.app/r${url.search}`;
+
+  // A Wrapped / Then vs Now link (/wrapped is rewritten here too): it carries
+  // the earlier side in `then`. Name the change, not a rank.
+  const wrapped = wrappedMeta(url.searchParams);
+  if (wrapped) {
+    title = wrapped.title;
+    desc = wrapped.desc;
+    canonical = `https://caliberlifts.app/wrapped${url.search}`;
+  }
 
   // Pull the built SPA shell and swap in per-result social meta.
   let html: string;

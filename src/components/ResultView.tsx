@@ -9,6 +9,8 @@ import { HeadToHead } from './HeadToHead';
 import { ShareActions } from './ShareActions';
 import { FitWidth } from './FitWidth';
 import { RoadToType, ClubsPanel } from './Progression';
+import { WrappedBand } from './WrappedBand';
+import { encodeResult } from '../lib/share';
 import { Link } from './Link';
 import { TypeMark } from './brand';
 import { primaryCls } from './ui';
@@ -134,6 +136,8 @@ export function ResultView({
           </div>
         </div>
       )}
+
+      {!viewer && !opponent && <WrappedBand from="result" nowQ={encodeResult(result)} />}
 
       {!(viewer && opponent) && arch && (
         <section className="flex w-full flex-col gap-4 pt-2" aria-labelledby="meaning-h">

@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState, type RefObject } from 'react';
-import { toBlob } from 'html-to-image';
 import type { IronRankResult } from '../lib/result';
 import { topPercent } from '../lib/result';
 import { compareResults } from '../lib/compare';
@@ -9,36 +8,9 @@ import { ARCHETYPES, withArticle } from '../data/archetypes';
 import { trackEvent } from '../lib/analytics';
 import { shareEventProps } from '../lib/analytics-result';
 import { StoryCard } from './StoryCard';
+import { canShareFiles, download, nodeToBlob } from '../lib/image';
 
 type Kind = 'card' | 'story';
-
-async function nodeToBlob(node: HTMLElement, pixelRatio: number): Promise<Blob> {
-  // Fonts must be loaded or the PNG falls back to system fonts (§6.1).
-  await document.fonts.ready;
-  // No cacheBust: it appends ?t=… to font URLs and re-downloads every webfont.
-  const blob = await toBlob(node, { pixelRatio, backgroundColor: '#09090A' });
-  if (!blob) throw new Error('empty export');
-  return blob;
-}
-
-function download(blob: Blob, filename: string) {
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 4000);
-}
-
-/** Can this browser hand an image file to the OS share sheet (→ Instagram, etc.)? */
-function canShareFiles(): boolean {
-  try {
-    const probe = new File([new Blob(['x'], { type: 'image/png' })], 'x.png', { type: 'image/png' });
-    return typeof navigator !== 'undefined' && !!navigator.canShare?.({ files: [probe] });
-  } catch {
-    return false;
-  }
-}
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 
