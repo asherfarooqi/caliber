@@ -1,39 +1,80 @@
-import { useEffect, useMemo, useRef } from 'react';
-import { decodeResult, decodeOpponent, isChallenge, encodeResult } from '../lib/share';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  decodeResult,
+  decodeOpponent,
+  encodeResult,
+  isChallenge,
+  isOwn,
+  withPopulation,
+} from '../lib/share';
+import { repopulate } from '../lib/result';
 import { ResultView } from '../components/ResultView';
 import { ChallengeView } from '../components/ChallengeView';
 import { Shell } from '../components/Shell';
 import { PrimaryButton } from '../components/ui';
-import { APP_NAME, TAGLINE } from '../config';
+import { APP_NAME } from '../config';
 import { trackEvent } from '../lib/analytics';
 import { resultEventProps } from '../lib/analytics-result';
-import { goToLanding, stashChallenger } from '../lib/nav';
+import { goToLanding, goToQuiz, stashChallenger, takeChallenger } from '../lib/nav';
+import { clearPersisted, persist, stateFromInput } from '../state/quizReducer';
+import type { Population } from '../data/standards';
 
-/** Reads URL params and renders directly — skips onboarding (§6.2). Also handles
- *  the challenge loop: a challenge link shows "beat this", a `vs` link shows the
- *  head-to-head. `onStartQuiz` drops an accepting friend into the test. */
+/**
+ * /r links. Rebuilds the card from URL params (authoritative recompute) and
+ * frames it by whose it is:
+ *  - your own result (refresh, Back/Forward)      → full result view + share
+ *  - a head-to-head where YOU are the rival       → the matchup from your side
+ *  - anyone else's result, or a `c=1` challenge   → "beat this" invitation
+ */
 export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
-  const result = useMemo(() => decodeResult(params), [params]);
-  const opponent = useMemo(() => decodeOpponent(params), [params]);
-  const challengeMode = isChallenge(params);
+  const decoded = useMemo(() => decodeResult(params), [params]);
+  const opp = useMemo(() => decodeOpponent(params), [params]);
 
-  // Fire result_generated once for a shared-link landing (not per re-render).
+  const mine = isOwn(decoded?.input);
+  // A verdict sent back to you: the link is theirs, the `vs` side is yours.
+  const flipped = !mine && !!opp && isOwn(opp.input);
+  const challengeMode = !!decoded && !mine && !flipped;
+
+  const [result, setResult] = useState(flipped ? opp : decoded);
+  const opponent = flipped ? decoded : opp;
+
   const fired = useRef(false);
   useEffect(() => {
     if (result && !fired.current) {
       fired.current = true;
-      trackEvent('result_generated', {
+      trackEvent('result_viewed', {
         ...resultEventProps(result),
-        source: challengeMode ? 'challenge_link' : opponent ? 'head_to_head_link' : 'shared_link',
+        source: mine
+          ? 'own_revisit'
+          : flipped
+            ? 'verdict_received'
+            : isChallenge(params)
+              ? 'challenge_link'
+              : 'shared_link',
       });
     }
-  }, [result, challengeMode, opponent]);
+  }, [result, mine, flipped, params]);
 
-  const goHome = () => goToLanding();
+  const changePopulation = useCallback(
+    (population: Population) => {
+      if (!result) return;
+      const r = repopulate(result, population);
+      setResult(r);
+      window.history.replaceState({}, '', withPopulation(params, r));
+    },
+    [result, params],
+  );
 
-  const Header = ({ tagline = true }: { tagline?: boolean }) => (
-    <div className="pt-6 text-center">
+  const editLifts = () => {
+    if (!result) return;
+    trackEvent('edit_lifts_clicked', { previous_strength_score: result.composite.strengthScore });
+    persist(stateFromInput(result.input));
+    goToQuiz(1);
+  };
+
+  const Header = () => (
+    <div className="pt-5 pb-1 text-center">
       <a
         href="/"
         onClick={(e) => {
@@ -46,9 +87,6 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
         {APP_NAME}
         <span className="text-accent">.</span>
       </a>
-      {tagline && (
-        <p className="font-mono mt-1 text-xs uppercase tracking-[0.2em] text-textmut">{TAGLINE}</p>
-      )}
     </div>
   );
 
@@ -60,16 +98,16 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
             {APP_NAME}
             <span className="text-accent">.</span>
           </p>
-          <p className="text-text2">That result link looks broken or incomplete.</p>
+          <p className="text-text2">That result link is broken or incomplete.</p>
           <div className="w-full max-w-[280px]">
-            <PrimaryButton onClick={goHome}>Rank yourself →</PrimaryButton>
+            <PrimaryButton onClick={goToLanding}>Find my type →</PrimaryButton>
           </div>
         </div>
       </Shell>
     );
   }
 
-  // Challenge link → recipient sees the challenger's card + "take the test".
+  // Someone else's card → invitation to take the test (and compare).
   if (challengeMode) {
     const takeTest = () => {
       stashChallenger(encodeResult(result));
@@ -77,21 +115,39 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
     };
     return (
       <Shell>
-        <Header tagline={false} />
-        <div className="flex-1 py-4">
-          <ChallengeView challenger={result} onTakeTest={takeTest} onJustRank={goHome} />
-        </div>
+        <Header />
+        <main className="flex-1 py-4">
+          <ChallengeView
+            challenger={result}
+            dared={isChallenge(params)}
+            onTakeTest={takeTest}
+            onJustRank={() => {
+              trackEvent('challenge_declined_rank_solo', {});
+              takeChallenger(); // drop any stale stash so no head-to-head is attached
+              onStartQuiz();
+            }}
+          />
+        </main>
       </Shell>
     );
   }
 
-  // Plain result, or a shared head-to-head (`vs` present).
   return (
     <Shell>
       <Header />
-      <div className="flex-1 py-6">
-        <ResultView result={result} opponent={opponent} onStartOver={goHome} />
-      </div>
+      <main className="flex-1 py-4 pb-10">
+        <ResultView
+          result={result}
+          opponent={opponent}
+          onStartOver={() => {
+            clearPersisted();
+            goToQuiz(0);
+          }}
+          onEdit={mine ? editLifts : undefined}
+          onPopulationChange={mine ? changePopulation : undefined}
+          animate={false}
+        />
+      </main>
     </Shell>
   );
 }

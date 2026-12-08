@@ -4,9 +4,9 @@ import { LiftLibrary } from '../LiftLibrary';
 export function Lifts() {
   return (
     <StepShell
-      kicker="Step 3 · Your lifts"
-      title="Last step — drop your numbers"
-      subtitle="Your lifts are pre-loaded — just type the weight. Search to add anything else. One lift is enough to get your card."
+      kicker="2 of 2 · Your lifts"
+      title="Your best recent sets"
+      subtitle="Weight and reps from a recent hard set — we estimate your max. Swap in whatever you actually train; one lift is enough."
     >
       <LiftLibrary />
     </StepShell>

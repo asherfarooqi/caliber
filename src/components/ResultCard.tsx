@@ -36,17 +36,21 @@ function useCountUp(target: number, start: boolean, duration = 1000): number {
   return val;
 }
 
-function sexPhrase(result: IronRankResult): string {
-  const sex = result.input.sex === 'male' ? 'male' : 'female';
+/** Who the percentile is against, in plain words ("men who lift"). */
+export function sexPhrase(result: IronRankResult): string {
+  const m = result.input.sex === 'male';
   switch (result.input.population) {
     case 'general':
-      return `${sex} adults`;
+      return m ? 'all men' : 'all women';
     case 'gym':
-      return `${sex} lifters who lift`;
+      return m ? 'men who lift' : 'women who lift';
     case 'serious':
-      return `serious ${sex} lifters`;
+      return m ? 'serious male lifters' : 'serious female lifters';
   }
 }
+
+/** Native card width — the export geometry. FitWidth scales it on small phones. */
+export const CARD_WIDTH = 392;
 
 const ROLL = ARCHETYPE_SHOWCASE.map((id) => ARCHETYPES[id].name);
 
@@ -105,7 +109,7 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
       ref={ref}
       className="relative overflow-hidden"
       style={{
-        width: 392,
+        width: CARD_WIDTH,
         background: `radial-gradient(135% 95% at 50% -12%, ${hexToRgba(color, glow * 0.55)} 0%, transparent 55%), linear-gradient(168deg, ${hexToRgba(color, 0.08)} 0%, #141519 42%, #0E0F12 100%)`,
         border: '1px solid var(--color-line)',
         borderRadius: 22,
@@ -132,19 +136,22 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
       {arch ? (
         <>
           {/* Hero identity — name, tagline, percentile dominate; whitespace isolates it */}
-          <div className="relative mt-7 mb-2 flex flex-col items-center text-center">
+          <div className="relative mt-6 mb-2 flex flex-col items-center text-center">
             <div
               aria-hidden
               className="pointer-events-none absolute"
               style={{
-                width: 392,
+                width: CARD_WIDTH,
                 height: 250,
                 top: -24,
                 background: `radial-gradient(circle at center, ${hexToRgba(color, glow)} 0%, transparent 66%)`,
               }}
             />
+            <p className="font-mono relative text-[10px] uppercase tracking-[0.28em] text-textmut">
+              My lifter type
+            </p>
             {/* Archetype headline — the visual hero */}
-            <div className="relative flex items-center justify-center gap-2.5" style={{ minHeight: 60 }}>
+            <div className="relative mt-1.5 flex items-center justify-center gap-2.5" style={{ minHeight: 60 }}>
               {settled && (
                 <span style={{ color, fontSize: 36, fontFamily: 'system-ui, sans-serif' }}>{arch.icon}</span>
               )}
@@ -158,12 +165,12 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
             </div>
 
             {/* Tagline — subhead under the name */}
-            <p className="font-display relative mt-2.5 text-2xl font-extrabold tracking-tight" style={{ color }}>
+            <p className="font-display relative mt-2 text-lg font-bold tracking-tight text-text">
               {arch.tagline}
             </p>
 
             {/* Percentile verdict — the headline stat */}
-            <p className="font-display relative mt-5 font-black capitalize leading-none" style={{ color, fontSize: '2.1rem' }}>
+            <p className="font-display relative mt-5 font-black capitalize leading-none" style={{ color, fontSize: '2.6rem' }}>
               {topTxt.toLowerCase()}
             </p>
             <p className="relative mt-1.5 text-sm text-text2">
@@ -175,7 +182,7 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
 
             {/* Trust badge */}
             <p className="font-mono relative mt-3 text-[10px] uppercase tracking-wide text-textmut">
-              Based on Epley 1RM · bodyweight-adjusted · age-adjusted
+              Age &amp; bodyweight adjusted
             </p>
           </div>
 
@@ -288,7 +295,7 @@ function TeaserHero({
       <div
         aria-hidden
         className="pointer-events-none absolute"
-        style={{ width: 360, height: 220, top: -20, background: `radial-gradient(circle at center, ${hexToRgba(color, glow)} 0%, transparent 66%)` }}
+        style={{ width: CARD_WIDTH - 32, height: 220, top: -20, background: `radial-gradient(circle at center, ${hexToRgba(color, glow)} 0%, transparent 66%)` }}
       />
       {/* Percentile verdict — the headline stat */}
       <p className="font-display relative text-5xl font-black capitalize leading-none" style={{ color }}>
@@ -302,7 +309,7 @@ function TeaserHero({
         stronger than <span className="font-bold text-text">{pct}%</span> of {sex}
       </p>
       <p className="font-mono relative mt-2 text-[10px] uppercase tracking-wide text-textmut">
-        Based on Epley 1RM · bodyweight-adjusted · age-adjusted
+        Age &amp; bodyweight adjusted
       </p>
 
       {/* Secondary strip — score / tier demoted */}

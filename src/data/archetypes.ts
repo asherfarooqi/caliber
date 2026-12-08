@@ -214,3 +214,10 @@ export const ARCHETYPE_SHOWCASE: ArchetypeId[] = [
 ];
 
 export const getArchetype = (id: ArchetypeId): Archetype => ARCHETYPES[id];
+
+/** "a Powerbuilder" / "The Mule" — for sentences ("I'm …", "They're …"). */
+export function withArticle(name: string, capital = false): string {
+  if (/^the /i.test(name)) return capital ? name : name.replace(/^The /, 'the ');
+  const art = /^[aeiou]/i.test(name) ? 'an' : 'a';
+  return `${capital ? art[0].toUpperCase() + art.slice(1) : art} ${name}`;
+}

@@ -16,9 +16,9 @@ export function StepShell({
   return (
     <div className="ir-fade-up flex flex-col">
       <p className="font-mono text-xs uppercase tracking-[0.2em] text-accent">{kicker}</p>
-      <h2 className="font-display mt-2 text-3xl font-extrabold leading-tight text-text">
+      <h1 className="font-display mt-2 text-3xl font-extrabold leading-tight text-text">
         {title}
-      </h2>
+      </h1>
       {subtitle && <p className="mt-2 text-sm text-text2">{subtitle}</p>}
       <div className="mt-6">{children}</div>
     </div>
@@ -78,21 +78,24 @@ export function Segmented<T extends string>({
   options,
   value,
   onChange,
-  columns = 2,
+  columns,
   ariaLabel,
+  compact = false,
 }: {
   options: SegOption<T>[];
   value: T | null;
   onChange: (v: T) => void;
   columns?: number;
   ariaLabel: string;
+  compact?: boolean;
 }) {
+  const cols = columns ?? options.length;
   return (
     <div
       role="radiogroup"
       aria-label={ariaLabel}
       className="grid gap-2.5"
-      style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+      style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
     >
       {options.map((opt) => {
         const selected = opt.value === value;
@@ -103,7 +106,9 @@ export function Segmented<T extends string>({
             aria-checked={selected}
             onClick={() => onChange(opt.value)}
             className={
-              'flex min-h-[56px] flex-col items-center justify-center rounded-xl border px-3 py-3 ' +
+              (compact
+                ? 'flex min-h-[66px] flex-col items-center justify-center rounded-xl border px-2 '
+                : 'flex min-h-[56px] flex-col items-center justify-center rounded-xl border px-3 py-3 ') +
               'text-center transition-all ' +
               (selected
                 ? 'border-accent bg-accent/10 text-text'
@@ -130,6 +135,9 @@ export function BigNumberInput({
   placeholder,
   autoFocus,
   ariaLabel,
+  invalid = false,
+  onBlur,
+  inputMode = 'decimal',
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -137,18 +145,30 @@ export function BigNumberInput({
   placeholder?: string;
   autoFocus?: boolean;
   ariaLabel: string;
+  invalid?: boolean;
+  onBlur?: () => void;
+  inputMode?: 'decimal' | 'numeric';
 }) {
   return (
-    <div className="flex items-center rounded-2xl border border-line bg-raised px-5 focus-within:border-accent">
+    <div
+      className={
+        'flex items-center rounded-2xl border bg-raised px-5 focus-within:border-accent ' +
+        (invalid ? 'border-accent/70' : 'border-line')
+      }
+    >
       <input
         type="number"
-        inputMode="decimal"
+        inputMode={inputMode}
+        min={0}
         aria-label={ariaLabel}
+        aria-invalid={invalid || undefined}
         value={value}
         placeholder={placeholder}
         autoFocus={autoFocus}
+        onBlur={onBlur}
+        onWheel={(e) => (e.target as HTMLInputElement).blur()}
         onChange={(e) => onChange(e.target.value)}
-        className="font-display w-full bg-transparent py-4 text-4xl font-extrabold text-text outline-none placeholder:text-textmut/50"
+        className="font-display w-full min-w-0 bg-transparent py-4 text-4xl font-extrabold text-text outline-none placeholder:text-textmut/50"
       />
       {unit && (
         <span className="font-mono ml-2 shrink-0 text-lg font-bold uppercase text-textmut">

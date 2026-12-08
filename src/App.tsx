@@ -3,6 +3,7 @@ import { Analytics } from '@vercel/analytics/react';
 import { SpeedInsights } from '@vercel/speed-insights/react';
 import { Landing } from './routes/Landing';
 import { Shell } from './components/Shell';
+import { goToQuiz, navState } from './lib/nav';
 
 // Code-split: the funnel (scoring engine, html-to-image, step UI) and the
 // shared-result view load ONLY when needed, never on the landing (P0: speed).
@@ -14,7 +15,8 @@ type Route = 'landing' | 'quiz' | 'result';
 function getRoute(): Route {
   const path = window.location.pathname.replace(/\/+$/, '');
   const params = new URLSearchParams(window.location.search);
-  return path === '/r' || params.has('s') ? 'result' : 'landing';
+  if (path === '/r' || params.has('s')) return 'result';
+  return navState().cal === 'quiz' ? 'quiz' : 'landing';
 }
 
 /** Lightweight hold while a lazy chunk loads — no heavy deps, no layout jump. */
@@ -39,10 +41,16 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPop);
   }, []);
 
-  const startQuiz = useCallback(() => {
-    setRoute('quiz');
-    window.scrollTo(0, 0);
-  }, []);
+  // Warm the quiz chunk once the landing is idle so the CTA tap feels instant.
+  useEffect(() => {
+    if (route !== 'landing') return;
+    const warm = () => void import('./routes/Quiz');
+    const w = window as Window & { requestIdleCallback?: (cb: () => void) => number };
+    if (w.requestIdleCallback) w.requestIdleCallback(warm);
+    else setTimeout(warm, 2000);
+  }, [route]);
+
+  const startQuiz = useCallback(() => goToQuiz(0), []);
 
   return (
     <>

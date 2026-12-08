@@ -4,6 +4,7 @@ import { LIFT_BY_ID, TIER_COLOR } from '../data/standards';
 import { ARCHETYPES } from '../data/archetypes';
 import { topPercent, type IronRankResult } from '../lib/result';
 import { compareResults, type Outcome } from '../lib/compare';
+import { CARD_WIDTH } from './ResultCard';
 
 function hexToRgba(hex: string, alpha: number): string {
   const n = parseInt(hex.slice(1), 16);
@@ -89,7 +90,7 @@ export const HeadToHead = forwardRef<
       ref={ref}
       className="relative overflow-hidden"
       style={{
-        width: 392,
+        width: CARD_WIDTH,
         background: `radial-gradient(130% 90% at 50% -10%, ${hexToRgba(oc, 0.35)} 0%, transparent 55%), linear-gradient(168deg, ${hexToRgba(oc, 0.06)} 0%, #141519 42%, #0E0F12 100%)`,
         border: '1px solid var(--color-line)',
         borderRadius: 22,

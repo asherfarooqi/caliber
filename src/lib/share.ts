@@ -1,16 +1,17 @@
 /**
  * URL state for shareable result links (§6.2/6.3). A result encodes to
  * /r?... so the exact card can be rebuilt with no onboarding, and the same
- * params drive the dynamic OG image at /api/og.
+ * denormalized params (pc, ar) drive the per-result link preview in /api/r.
  *
  * Weights are stored in kg (the scoring unit) for lossless reconstruction;
  * the chosen display unit is carried separately.
  */
 import type { Population, Sex } from '../data/standards';
 import { LIFT_BY_ID, type LiftId } from '../data/standards';
-import type { Unit } from './units';
+import { isScored } from '../data/standards';
 import type { IronRankResult, ResolvedInput } from './result';
 import { buildResult } from './result';
+import { AGE_MAX, AGE_MIN, BW_MAX_KG, BW_MIN_KG, LIFT_MAX_KG, MAX_REPS } from '../state/quizReducer';
 
 const SEX_TO: Record<Sex, string> = { male: 'm', female: 'f' };
 const SEX_FROM: Record<string, Sex> = { m: 'male', f: 'female' };
@@ -22,15 +23,6 @@ const POP_FROM: Record<string, Population> = {
 };
 
 const r2 = (n: number): string => String(Math.round(n * 100) / 100);
-
-/** Denormalized display fields the OG route can render without recomputing. */
-export interface Denorm {
-  score: number;
-  tier: string;
-  pct: number;
-  dots: number | null;
-  dotsLabel: string | null;
-}
 
 export function encodeResult(result: IronRankResult): string {
   const { input, composite, dots } = result;
@@ -47,7 +39,7 @@ export function encodeResult(result: IronRankResult): string {
   // Denormalized for OG / fast preview.
   p.set('sc', String(composite.strengthScore));
   p.set('ti', composite.overallTier);
-  p.set('pc', String(Math.round(composite.overallPct)));
+  p.set('pc', String(Math.round(composite.overallPct * 10) / 10));
   if (result.archetype) p.set('ar', result.archetype.id);
   if (dots) {
     p.set('do', String(Math.round(dots.score)));
@@ -64,28 +56,38 @@ export function resultUrl(result: IronRankResult, origin: string): string {
   return `${origin}/r?${encodeResult(result)}`;
 }
 
-export function ogImageUrl(result: IronRankResult, origin: string): string {
-  return `${origin}/api/og?${encodeResult(result)}`;
-}
-
 /** Parse query params back into resolved scoring input. Returns null if invalid. */
 export function decodeInput(params: URLSearchParams): ResolvedInput | null {
   const sex = SEX_FROM[params.get('s') ?? ''];
   const population = POP_FROM[params.get('p') ?? ''];
-  const age = Number(params.get('a'));
+  const age = Math.round(Number(params.get('a')));
   const bodyweightKg = Number(params.get('w'));
-  const unit = (params.get('u') as Unit) ?? 'kg';
+  const unit = params.get('u');
   const L = params.get('L') ?? '';
-  if (!sex || !population || !Number.isFinite(age) || !(bodyweightKg > 0)) return null;
+  if (!sex || !population) return null;
+  // Same bounds the quiz enforces — a hand-edited link can't produce a card
+  // the app itself would never have generated.
+  if (!Number.isFinite(age) || age < AGE_MIN || age > AGE_MAX) return null;
+  if (!Number.isFinite(bodyweightKg) || bodyweightKg < BW_MIN_KG || bodyweightKg > BW_MAX_KG) return null;
 
+  const seen = new Set<string>();
   const entries = L.split(',')
     .map((chunk) => {
       const [id, w, repsRaw] = chunk.split('~');
-      const reps = Math.max(1, Math.min(12, Number(repsRaw) || 1));
+      // Same cap as the stepper (MAX_REPS) so a shared link reproduces the card exactly.
+      const reps = Math.max(1, Math.min(MAX_REPS, Math.round(Number(repsRaw)) || 1));
       return { id: id as LiftId, weightKg: Number(w), reps };
     })
-    .filter((e) => e.id && LIFT_BY_ID[e.id] && Number.isFinite(e.weightKg));
-  if (entries.length === 0) return null;
+    .filter((e) => {
+      const meta = e.id ? LIFT_BY_ID[e.id] : undefined;
+      if (!meta || seen.has(e.id)) return false;
+      if (!Number.isFinite(e.weightKg) || e.weightKg > LIFT_MAX_KG) return false;
+      if (meta.addedLoad ? e.weightKg < 0 : e.weightKg <= 0) return false;
+      seen.add(e.id);
+      return true;
+    });
+  // A card needs at least one ranked lift, or every number on it is zero.
+  if (!entries.some((e) => isScored(e.id))) return null;
 
   return {
     sex,
@@ -155,15 +157,54 @@ export function challengeLink(
   return `${shareLink(result, origin, opponent)}&${CHALLENGE}=1`;
 }
 
-export function readDenorm(params: URLSearchParams): Denorm | null {
-  const sc = Number(params.get('sc'));
-  if (!Number.isFinite(sc)) return null;
-  const doRaw = params.get('do');
-  return {
-    score: sc,
-    tier: params.get('ti') ?? '',
-    pct: Number(params.get('pc')) || 0,
-    dots: doRaw !== null ? Number(doRaw) : null,
-    dotsLabel: params.get('dl'),
-  };
+/* ------------------------------ "Is this mine?" ------------------------------ *
+ * A /r link can be the visitor's own result (refresh, Back/Forward) or someone
+ * else's (copied URL, a verdict sent back by a rival). We remember the inputs of
+ * results generated on this device so the page can frame itself correctly:
+ * your own card gets share actions; someone else's becomes an invitation.
+ * Population is excluded: it's a view toggle, not part of who you are.
+ * ----------------------------------------------------------------------------- */
+
+const OWN_KEY = 'caliber_own_v1';
+const OWN_MAX = 8;
+
+export function inputKey(input: ResolvedInput): string {
+  const L = input.entries.map((e) => `${e.id}~${r2(e.weightKg)}~${e.reps}`).join(',');
+  return [SEX_TO[input.sex], input.age, r2(input.bodyweightKg), L].join('|');
+}
+
+export function rememberOwn(input: ResolvedInput): void {
+  try {
+    const key = inputKey(input);
+    const list = ownKeys().filter((k) => k !== key);
+    list.unshift(key);
+    window.localStorage.setItem(OWN_KEY, JSON.stringify(list.slice(0, OWN_MAX)));
+  } catch {
+    /* storage blocked — shared-link framing falls back to "someone else's" */
+  }
+}
+
+function ownKeys(): string[] {
+  try {
+    const raw = window.localStorage.getItem(OWN_KEY);
+    const v = raw ? JSON.parse(raw) : [];
+    return Array.isArray(v) ? v.filter((k): k is string => typeof k === 'string') : [];
+  } catch {
+    return [];
+  }
+}
+
+export function isOwn(input: ResolvedInput | null | undefined): boolean {
+  if (!input) return false;
+  return ownKeys().includes(inputKey(input));
+}
+
+/** URL for the same result viewed against another population (no reload). */
+export function withPopulation(params: URLSearchParams, result: IronRankResult): string {
+  const next = new URLSearchParams(encodeResult(result));
+  for (const k of [VS, CHALLENGE]) {
+    const v = params.get(k);
+    if (v) next.set(k, v);
+  }
+  return `/r?${next.toString()}`;
 }

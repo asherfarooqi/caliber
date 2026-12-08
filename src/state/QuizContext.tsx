@@ -1,5 +1,5 @@
-import { createContext, useContext, useReducer, type ReactNode, type Dispatch } from 'react';
-import { quizReducer, initialState, type Action, type QuizState } from './quizReducer';
+import { createContext, useContext, useEffect, useReducer, type ReactNode, type Dispatch } from 'react';
+import { quizReducer, initialState, loadPersisted, persist, type Action, type QuizState } from './quizReducer';
 
 interface QuizContextValue {
   state: QuizState;
@@ -8,8 +8,13 @@ interface QuizContextValue {
 
 const QuizContext = createContext<QuizContextValue | null>(null);
 
-export function QuizProvider({ children }: { children: ReactNode }) {
-  const [state, dispatch] = useReducer(quizReducer, initialState);
+/** Restores the draft (refresh / Back / "Edit lifts") and keeps it saved. */
+export function QuizProvider({ children, initialStep }: { children: ReactNode; initialStep?: number }) {
+  const [state, dispatch] = useReducer(quizReducer, undefined, () => {
+    const saved = loadPersisted() ?? initialState;
+    return initialStep === undefined ? saved : { ...saved, step: initialStep };
+  });
+  useEffect(() => persist(state), [state]);
   return <QuizContext.Provider value={{ state, dispatch }}>{children}</QuizContext.Provider>;
 }
 

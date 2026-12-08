@@ -1,12 +1,44 @@
 /**
- * Tiny SPA navigation helper. App derives its route from the URL and listens for
- * popstate, so pushing the path + dispatching popstate switches routes without a
- * full reload (no flash, no refetch).
+ * Tiny SPA navigation. App derives its route from the URL + history.state and
+ * listens for popstate, so the browser's own Back/Forward buttons move through
+ * landing → profile → lifts → result without leaving the site or losing input.
+ *
+ * Quiz screens live on "/" with `history.state = { cal: 'quiz', step }` (Vercel
+ * has no SPA fallback for arbitrary paths, and history.state survives reloads).
  */
+export interface NavState {
+  cal?: 'quiz';
+  step?: number;
+}
+
+export function navState(): NavState {
+  try {
+    return (window.history.state as NavState) ?? {};
+  } catch {
+    return {};
+  }
+}
+
+function notify() {
+  window.dispatchEvent(new PopStateEvent('popstate', { state: window.history.state }));
+}
+
 export function goToLanding(): void {
   window.history.pushState({}, '', '/');
-  window.dispatchEvent(new PopStateEvent('popstate'));
+  notify();
   window.scrollTo(0, 0);
+}
+
+/** Enter (or re-enter) the quiz at a step; adds a history entry. */
+export function goToQuiz(step = 0): void {
+  window.history.pushState({ cal: 'quiz', step } satisfies NavState, '', '/');
+  notify();
+  window.scrollTo(0, 0);
+}
+
+/** Advance to a quiz step without leaving the quiz route (no popstate). */
+export function pushQuizStep(step: number): void {
+  window.history.pushState({ cal: 'quiz', step } satisfies NavState, '', '/');
 }
 
 /**
@@ -31,6 +63,15 @@ export function takeChallenger(): string | null {
     const v = sessionStorage.getItem(CHALLENGER_KEY);
     if (v) sessionStorage.removeItem(CHALLENGER_KEY);
     return v;
+  } catch {
+    return null;
+  }
+}
+
+/** Peek without consuming (so a refresh mid-quiz keeps the challenge). */
+export function peekChallenger(): string | null {
+  try {
+    return sessionStorage.getItem(CHALLENGER_KEY);
   } catch {
     return null;
   }
