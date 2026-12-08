@@ -151,10 +151,10 @@ export function ResultView({
             to={`/types/${typeSlug(arch.rival)}`}
             className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-textmut"
           >
-            <TypeMark signature={ARCHETYPES[arch.rival].signature} color={ARCHETYPES[arch.rival].color} size={24} />
+            <TypeMark signature={ARCHETYPES[arch.rival].signature} color={ARCHETYPES[arch.rival].light} size={24} />
             <span className="min-w-0 flex-1 text-[14px] text-text2">
               Natural rival
-              <span className="font-display block text-[24px] font-extrabold uppercase leading-none text-text">{ARCHETYPES[arch.rival].name}</span>
+              <span className="font-display block text-[19px] font-semibold leading-none text-text">{ARCHETYPES[arch.rival].name}</span>
             </span>
             <span className="text-[13px] font-semibold text-textmut">{viewer ? 'About' : 'Find one'}</span>
           </Link>

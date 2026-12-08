@@ -16,7 +16,7 @@ export function StepShell({
   return (
     <div className="ir-fade-up flex flex-col">
       <p className="eyebrow">{kicker}</p>
-      <h1 className="font-display mt-2 text-[46px] font-extrabold uppercase leading-[0.9] text-text">{title}</h1>
+      <h1 className="font-display mt-2 text-[38px] font-semibold leading-[0.98] text-text">{title}</h1>
       {subtitle && <p className="mt-3 text-[15px] leading-relaxed text-text2">{subtitle}</p>}
       <div className="mt-7">{children}</div>
     </div>
@@ -26,8 +26,8 @@ export function StepShell({
 /* --------------------------------- Buttons ----------------------------------- */
 
 export const primaryCls =
-  'inline-flex w-full items-center justify-center rounded-full bg-accent px-6 text-[16px] font-semibold text-ink ' +
-  'transition-colors hover:bg-accent-dim disabled:cursor-not-allowed disabled:bg-raised disabled:text-textmut';
+  'btn-gold inline-flex w-full items-center justify-center rounded-full px-6 text-[16px] font-semibold ' +
+  'disabled:cursor-not-allowed';
 
 export const secondaryCls =
   'inline-flex items-center justify-center rounded-full border border-line px-5 text-[15px] font-semibold text-text ' +
@@ -172,7 +172,7 @@ export function BigNumberInput({
         onBlur={onBlur}
         onWheel={(e) => (e.target as HTMLInputElement).blur()}
         onChange={(e) => onChange(e.target.value)}
-        className="font-display w-full min-w-0 bg-transparent py-3 text-[44px] font-bold leading-none text-text outline-none placeholder:text-textmut/30"
+        className="font-display w-full min-w-0 bg-transparent py-3 text-[36px] font-semibold leading-none text-text outline-none placeholder:text-textmut/30"
       />
       {unit && showUnit && <span className="ml-2 shrink-0 text-[15px] font-semibold uppercase text-textmut">{unit}</span>}
     </div>

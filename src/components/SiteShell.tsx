@@ -58,7 +58,7 @@ export function SiteShell({
               <Link
                 to="/test"
                 onClick={() => trackEvent('clicked_find_your_type', { path: window.location.pathname, cta_location: 'header' })}
-                className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-[14px] font-semibold text-ink transition-colors hover:bg-accent-dim"
+                className="inline-flex h-9 items-center rounded-full border border-[#34312c] px-4 text-[14px] font-semibold text-text transition-colors hover:border-textmut"
               >
                 Get my type
               </Link>

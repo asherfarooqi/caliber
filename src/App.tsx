@@ -57,10 +57,10 @@ function NotFound() {
     <SiteShell tab={null}>
       <section className="pt-16">
         <p className="eyebrow">404</p>
-        <h1 className="font-display mt-3 text-[72px] font-extrabold uppercase leading-[0.86] text-text">Missed the lift.</h1>
+        <h1 className="font-display mt-3 text-[52px] font-semibold leading-[0.98] text-text">Missed the lift.</h1>
         <p className="mt-4 text-[17px] text-text2">That page doesn't exist. Try one of these.</p>
         <div className="mt-8 flex flex-wrap gap-2">
-          <Link to="/" className="inline-flex h-11 items-center rounded-full bg-accent px-5 font-semibold text-ink">Home</Link>
+          <Link to="/" className="btn-gold inline-flex h-11 items-center rounded-full px-5 font-semibold">Home</Link>
           <Link to="/types" className="inline-flex h-11 items-center rounded-full border border-line px-5 font-semibold text-text">Types</Link>
           <Link to="/standards" className="inline-flex h-11 items-center rounded-full border border-line px-5 font-semibold text-text">Standards</Link>
         </div>

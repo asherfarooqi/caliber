@@ -16,7 +16,7 @@ async function nodeToBlob(node: HTMLElement, pixelRatio: number): Promise<Blob> 
   // Fonts must be loaded or the PNG falls back to system fonts (§6.1).
   await document.fonts.ready;
   // No cacheBust: it appends ?t=… to font URLs and re-downloads every webfont.
-  const blob = await toBlob(node, { pixelRatio, backgroundColor: '#0B0B0C' });
+  const blob = await toBlob(node, { pixelRatio, backgroundColor: '#09090A' });
   if (!blob) throw new Error('empty export');
   return blob;
 }
@@ -191,7 +191,7 @@ export function ShareActions({
     <div className="w-full">
       <button
         onClick={opponent ? sendVerdict : challenge}
-        className="flex w-full items-center justify-center rounded-full bg-accent px-5 text-[16px] font-semibold text-ink transition-colors hover:bg-accent-dim"
+        className="btn-gold flex w-full items-center justify-center rounded-full px-5 text-[16px] font-semibold"
         style={{ minHeight: 56 }}
       >
         {opponent ? 'Send them the verdict' : 'Challenge a friend'}

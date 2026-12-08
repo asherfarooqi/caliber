@@ -34,10 +34,10 @@ export const StoryCard = forwardRef<HTMLDivElement, { result: IronRankResult; op
       <div
         ref={ref}
         className="flex flex-col items-center"
-        style={{ width: W, height: H, paddingTop: SAFE_TOP - 70, paddingBottom: SAFE_BOTTOM - 40, background: '#0B0B0C' }}
+        style={{ width: W, height: H, paddingTop: SAFE_TOP - 70, paddingBottom: SAFE_BOTTOM - 40, background: 'radial-gradient(80% 50% at 50% 45%, #1a1917 0%, #09090a 70%)' }}
       >
         <div className="text-center">
-          <Wordmark size={96} />
+          <Wordmark size={84} />
           <p className="mt-4 text-[32px] font-medium text-text2">
             {opponent ? 'Head to head' : result.archetype ? 'Ten lifter types. This is mine.' : 'How strong am I, really?'}
           </p>
@@ -52,10 +52,10 @@ export const StoryCard = forwardRef<HTMLDivElement, { result: IronRankResult; op
         </div>
 
         <div className="text-center">
-          <p className="font-display text-[72px] font-extrabold uppercase leading-none text-text">
+          <p className="font-display text-[68px] font-semibold leading-none text-text">
             {opponent ? 'Think you’d win?' : `Beat my ${result.composite.strengthScore}`}
           </p>
-          <p className="mt-4 text-[40px] font-semibold text-text2">{shareHost()}</p>
+          <p className="mt-4 text-[36px] font-medium text-text2">{shareHost()}</p>
         </div>
       </div>
     );

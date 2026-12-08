@@ -151,7 +151,7 @@ export function LiftCard({ id }: { id: LiftId }) {
             placeholder={placeholder(id, state.unit, addedLoad, perHand)}
             onChange={(e) => dispatch({ type: 'SET_LIFT_WEIGHT', id, weight: e.target.value })}
             onBlur={fireLiftEvent}
-            className="font-display w-full bg-transparent py-2 text-[32px] font-bold leading-none text-text outline-none placeholder:text-textmut/30"
+            className="font-display w-full bg-transparent py-2 text-[30px] font-semibold leading-none text-text outline-none placeholder:text-textmut/30"
             style={{ minHeight: 50 }}
           />
           <span className="tnum ml-2 shrink-0 text-sm font-semibold uppercase text-textmut">
@@ -169,7 +169,7 @@ export function LiftCard({ id }: { id: LiftId }) {
             −
           </button>
           <div className="flex w-11 flex-col items-center justify-center px-1" aria-live="polite">
-            <span className="font-display text-[26px] font-bold leading-none text-text">{draft.reps}</span>
+            <span className="font-display text-[24px] font-semibold leading-none text-text">{draft.reps}</span>
             <span className="mt-0.5 text-[11px] font-semibold uppercase text-textmut">reps</span>
           </div>
           <button

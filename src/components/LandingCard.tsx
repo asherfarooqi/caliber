@@ -49,6 +49,8 @@ export function LandingCard({ id }: { id: ArchetypeId }) {
           name={a.name}
           tagline={a.tagline}
           color={a.color}
+          deep={a.deep}
+          light={a.light}
           signature={a.signature}
           topLabel={`Top ${topTxt}`}
           strongerLine={

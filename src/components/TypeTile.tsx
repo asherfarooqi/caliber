@@ -1,26 +1,27 @@
-import type { CSSProperties } from 'react';
 import { ARCHETYPES, typeSlug, type ArchetypeId } from '../data/archetypes';
 import { Link } from './Link';
-import { TypeMark } from './brand';
+import { ON_COLOR, TypeMark, typeBlock } from './brand';
 
-/** One lifter type as a tile: mark in its colour, name, tagline. Links to its page. */
+/** One lifter type as a jewel-tone tile: mark, name, tagline. Links to its page. */
 export function TypeTile({ id, compact = false, onClick }: { id: ArchetypeId; compact?: boolean; onClick?: () => void }) {
   const a = ARCHETYPES[id];
   return (
     <Link
       to={`/types/${typeSlug(id)}`}
       onClick={onClick}
-      style={{ '--tc': a.color } as CSSProperties}
+      style={typeBlock(a.color, a.deep)}
       className={
-        'group flex h-full flex-col rounded-2xl border border-line bg-surface transition-colors hover:border-[var(--tc)] focus-visible:border-[var(--tc)] ' +
+        'group flex h-full flex-col rounded-2xl transition-[filter,transform] duration-200 hover:brightness-110 active:translate-y-px ' +
         (compact ? 'p-4' : 'p-5')
       }
     >
-      <TypeMark signature={a.signature} color={a.color} size={compact ? 24 : 28} />
-      <p className={'font-display mt-auto font-extrabold uppercase leading-[0.9] text-text ' + (compact ? 'pt-6 text-[28px]' : 'pt-8 text-[34px]')}>
+      <TypeMark signature={a.signature} color={ON_COLOR} size={compact ? 22 : 26} style={{ opacity: 0.92 }} />
+      <p className={'font-display mt-auto font-semibold leading-[1.02] ' + (compact ? 'pt-7 text-[21px]' : 'pt-9 text-[24px]')}>
         {a.name}
       </p>
-      <p className="mt-2 text-[13px] leading-snug text-text2">{a.tagline}</p>
+      <p className="mt-1.5 text-[13px] leading-snug" style={{ color: 'rgba(244,240,232,0.78)' }}>
+        {a.tagline}
+      </p>
     </Link>
   );
 }

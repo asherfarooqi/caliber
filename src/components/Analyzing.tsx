@@ -58,7 +58,7 @@ export function Analyzing({ onDone }: { onDone: () => void }) {
           />
         ))}
       </div>
-      <p className="font-display mt-10 text-[44px] font-extrabold uppercase leading-[0.9] text-text">
+      <p className="font-display mt-10 text-[32px] font-semibold leading-[0.98] text-text">
         {last ? 'Found your type' : 'Ranking your lifts'}
       </p>
       <div className="mt-3 h-6">

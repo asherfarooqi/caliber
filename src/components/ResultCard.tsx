@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useState } from 'react';
 import { LIFT_BY_ID, TIER_VERDICT, isCompound } from '../data/standards';
 import { ARCHETYPES, ARCHETYPE_SHOWCASE } from '../data/archetypes';
-import { strongerPct, topPercent, type IronRankResult } from '../lib/result';
+import { strongerPct, topLabel, type IronRankResult } from '../lib/result';
 import { cardStamps } from '../lib/clubs';
 import { fromKg, roundWeight } from '../lib/units';
 import { CardFace, CARD_WIDTH, type CardLiftRow } from './CardFace';
@@ -145,9 +145,11 @@ export const ResultCard = forwardRef<HTMLDivElement, Props>(function ResultCard(
       ref={ref}
       name={shown ? shown.name : null}
       tagline={arch ? arch.tagline : TIER_VERDICT[composite.overallTier]}
-      color={arch ? arch.color : '#ECE8DF'}
+      color={arch ? arch.color : '#5b5750'}
+      deep={arch ? arch.deep : '#2f2d29'}
+      light={arch ? arch.light : '#c9c3b7'}
       signature={shown ? shown.signature : TEASER_SIGNATURE}
-      topLabel={topPercent(composite.overallPct)}
+      topLabel={topLabel(composite.overallPct)}
       strongerLine={
         <>
           Stronger than <span className="font-semibold text-text">{pct}%</span> of {sexPhrase(result)}

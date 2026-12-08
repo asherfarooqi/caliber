@@ -6,7 +6,7 @@ import { Link } from '../components/Link';
 import { LandingCard } from '../components/LandingCard';
 import { FitWidth } from '../components/FitWidth';
 import { CARD_WIDTH } from '../components/CardFace';
-import { ON_COLOR, TypeMark } from '../components/brand';
+import { ON_COLOR, TypeMark, typeBlock } from '../components/brand';
 import { trackEvent } from '../lib/analytics';
 
 const LEGEND = ['Press', 'Bench', 'Squat', 'Deadlift'];
@@ -17,7 +17,7 @@ export function TypesIndex({ onStart }: { onStart: () => void }) {
     <SiteShell tab="types" wide>
       <section className="pt-10 md:pt-16">
         <p className="eyebrow">The lifter types</p>
-        <h1 className="font-display mt-3 text-[64px] font-extrabold uppercase leading-[0.86] text-text md:text-[104px]">
+        <h1 className="font-display mt-3 text-[46px] font-semibold leading-[0.98] text-text md:text-[75px]">
           Ten types.
         </h1>
         <div className="mt-6 grid gap-8 md:grid-cols-[1.3fr_1fr] md:items-end">
@@ -29,7 +29,7 @@ export function TypesIndex({ onStart }: { onStart: () => void }) {
             <div className="flex items-end gap-[5px]" aria-hidden>
               {LEGEND.map((l, i) => (
                 <div key={l} className="flex w-[52px] flex-col items-center gap-2">
-                  <span className="block w-full rounded-[3px] bg-text" style={{ height: [30, 44, 22, 26][i] }} />
+                  <span className="block w-[14px] rounded-[3px] bg-text" style={{ height: [30, 44, 22, 26][i] }} />
                   <span className="text-[12px] font-semibold text-textmut">{l}</span>
                 </div>
               ))}
@@ -53,7 +53,7 @@ export function TypesIndex({ onStart }: { onStart: () => void }) {
         <p className="text-[17px] text-text2">Each mark is four bars: press, bench, squat, deadlift.</p>
         <button
           onClick={onStart}
-          className="inline-flex h-[54px] items-center rounded-full bg-accent px-8 text-[16px] font-semibold text-ink hover:bg-accent-dim"
+          className="btn-gold inline-flex h-[54px] items-center rounded-full px-8 text-[16px] font-semibold"
         >
           Find out which one you are
         </button>
@@ -84,20 +84,20 @@ export function TypePage({ id, onStart }: { id: ArchetypeId; onStart: () => void
 
       <section className="mt-4 grid grid-cols-1 gap-10 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-16">
         <div>
-          <div className="rounded-3xl px-6 pt-6 pb-8 md:px-10 md:pt-8 md:pb-12" style={{ background: a.color, color: ON_COLOR }}>
+          <div className="rounded-3xl px-6 pt-6 pb-8 md:px-10 md:pt-8 md:pb-12" style={typeBlock(a.color, a.deep)}>
             <div className="flex items-start justify-between">
-              <span className="text-[13px] font-semibold uppercase tracking-[0.08em] opacity-70">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.1em] opacity-70">
                 Lifter type {String(n).padStart(2, '0')} / 10
               </span>
-              <TypeMark signature={a.signature} size={48} color={ON_COLOR} />
+              <TypeMark signature={a.signature} size={40} color={ON_COLOR} style={{ opacity: 0.92 }} />
             </div>
             <h1
-              className="font-display mt-10 font-extrabold uppercase"
-              style={{ fontSize: 'clamp(4rem, 16vw, 8.5rem)', lineHeight: 0.84 }}
+              className="font-display mt-12 font-semibold"
+              style={{ fontSize: 'clamp(2.9rem, 12.5vw, 6.5rem)', lineHeight: 0.98, letterSpacing: '-0.045em' }}
             >
               {a.name}
             </h1>
-            <p className="mt-5 text-[22px] font-semibold leading-snug md:text-[26px]">{a.tagline}</p>
+            <p className="mt-4 text-[20px] font-medium leading-snug opacity-90 md:text-[24px]">{a.tagline}</p>
           </div>
 
           <p className="mt-8 max-w-2xl text-[18px] leading-relaxed text-text2">{a.description}</p>
@@ -120,7 +120,7 @@ export function TypePage({ id, onStart }: { id: ArchetypeId; onStart: () => void
           <div className="mt-8 flex max-w-2xl flex-col gap-3 sm:flex-row sm:items-center">
             <button
               onClick={onStart}
-              className="inline-flex h-[54px] items-center justify-center rounded-full bg-accent px-8 text-[16px] font-semibold text-ink hover:bg-accent-dim"
+              className="btn-gold inline-flex h-[54px] items-center justify-center rounded-full px-8 text-[16px] font-semibold"
             >
               Am I {withArticle(a.name)}?
             </button>
@@ -142,9 +142,9 @@ export function TypePage({ id, onStart }: { id: ArchetypeId; onStart: () => void
               to={`/types/${typeSlug(rival.id)}`}
               className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-textmut"
             >
-              <TypeMark signature={rival.signature} color={rival.color} size={28} />
+              <TypeMark signature={rival.signature} color={rival.light} size={28} />
               <span className="min-w-0 flex-1">
-                <span className="font-display block text-[28px] font-extrabold uppercase leading-none text-text">{rival.name}</span>
+                <span className="font-display block text-[22px] font-semibold leading-none text-text">{rival.name}</span>
                 <span className="mt-1 block text-[13px] text-text2">{rival.tagline}</span>
               </span>
             </Link>
@@ -165,7 +165,7 @@ export function TypePage({ id, onStart }: { id: ArchetypeId; onStart: () => void
                   to={`/types/${typeSlug(x)}`}
                   className="inline-flex h-10 items-center gap-2 rounded-full border border-line px-4 text-[14px] font-semibold text-text2 transition-colors hover:border-textmut hover:text-text"
                 >
-                  <TypeMark signature={t.signature} size={14} color={t.color} />
+                  <TypeMark signature={t.signature} size={14} color={t.light} />
                   {t.name}
                 </Link>
               </li>

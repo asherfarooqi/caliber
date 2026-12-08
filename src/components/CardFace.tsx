@@ -1,7 +1,7 @@
 import { forwardRef, type ReactNode } from 'react';
 import { HANDLE, shareHost } from '../config';
 import { TIER_COLOR, type Tier } from '../data/standards';
-import { ON_COLOR, TypeMark, Wordmark } from './brand';
+import { ON_COLOR, TypeMark, Wordmark, hexA, typeBlock } from './brand';
 
 /** Native card width: the export geometry. FitWidth scales it on small phones. */
 export const CARD_WIDTH = 392;
@@ -22,6 +22,10 @@ export interface CardFaceProps {
   name: string | null;
   tagline: string;
   color: string;
+  /** Gradient end for the colour block. */
+  deep: string;
+  /** Readable on black: gauges and accents. */
+  light: string;
   signature: readonly number[];
   /** "Top 31%" */
   topLabel: string;
@@ -43,13 +47,13 @@ export interface CardFaceProps {
   teaserNote?: ReactNode;
 }
 
-const TICKS = [20, 50, 80, 95];
-
-/** Name size: fit the longest unbreakable word into the block. */
+/** Name size: fit the longest unbreakable word into the block (Funnel Display is wide). */
 function nameSize(name: string): number {
   const longest = Math.max(...name.split(' ').map((w) => w.length));
-  return longest >= 12 ? 56 : longest >= 10 ? 62 : longest >= 8 ? 70 : 78;
+  return longest >= 12 ? 44 : longest >= 10 ? 48 : longest >= 8 ? 52 : 56;
 }
+
+const CARD_EDGE = 'linear-gradient(160deg, #3a3631, #141312 45%, #2a2622)';
 
 /**
  * The Caliber card, as a sports card: header strip, a flat block in the type's
@@ -59,55 +63,55 @@ function nameSize(name: string): number {
  * (LandingCard) both render through this, so the preview is the product.
  */
 export const CardFace = forwardRef<HTMLDivElement, CardFaceProps>(function CardFace(p, ref) {
-  const blockColor = p.rolling ? '#2A2A2D' : p.color;
   const ink = p.rolling ? 'var(--color-text2)' : ON_COLOR;
   const display = p.name ?? 'Type locked';
+  const block = p.rolling
+    ? { background: '#1d1c1a', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)', color: ink }
+    : typeBlock(p.color, p.deep);
 
   return (
-    <div
-      ref={ref}
-      className="relative overflow-hidden"
-      style={{
-        width: CARD_WIDTH,
-        background: '#141415',
-        border: '1px solid #2A2A2D',
-        borderRadius: 20,
-        color: 'var(--color-text)',
-      }}
-    >
+    <div ref={ref} style={{ width: CARD_WIDTH, borderRadius: 22, padding: 1, background: CARD_EDGE }}>
+      <div
+        className="relative overflow-hidden"
+        style={{
+          borderRadius: 21,
+          background: `radial-gradient(120% 70% at 100% 0%, ${hexA(p.color, p.rolling ? 0 : 0.22)} 0%, transparent 60%), linear-gradient(165deg, #151514, #0c0c0c)`,
+          color: 'var(--color-text)',
+          transition: 'background 380ms ease',
+        }}
+      >
       {!p.bare && (
         <div className="flex items-center justify-between px-5 pt-4 pb-3.5">
-          <Wordmark size={20} />
-          <span className="tnum text-[12px] font-semibold uppercase tracking-[0.04em] text-text2">{p.chip}</span>
+          <Wordmark size={19} />
+          <span className="tnum text-[11px] font-semibold uppercase tracking-[0.08em] text-textmut">{p.chip}</span>
         </div>
       )}
 
       {/* The colour block: identity first */}
       <div
-        className="relative mx-2.5 overflow-hidden"
+        className="relative mx-3 overflow-hidden"
         style={{
-          background: blockColor,
-          color: ink,
-          borderRadius: 14,
+          ...block,
+          borderRadius: 15,
           padding: '16px 18px 18px',
-          marginTop: p.bare ? 10 : 0,
+          marginTop: p.bare ? 12 : 0,
           transition: 'background 380ms ease',
         }}
       >
         <div className="flex items-start justify-between">
-          <span className="text-[12px] font-semibold uppercase tracking-[0.08em]" style={{ opacity: 0.72 }}>
+          <span className="text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ opacity: 0.72 }}>
             {p.name ? 'Lifter type' : 'Lifter type · locked'}
           </span>
-          <TypeMark signature={p.signature} size={30} color={ink} />
+          <TypeMark signature={p.signature} size={26} color={p.rolling ? 'var(--color-textmut)' : 'rgba(244,240,232,0.92)'} />
         </div>
         <p
           key={p.stampIn ? `in-${display}` : display}
-          className={'font-display mt-3 font-extrabold uppercase ' + (p.stampIn ? 'ir-stamp' : '')}
-          style={{ fontSize: p.name ? nameSize(display) : 52, lineHeight: 0.86, letterSpacing: '0.005em' }}
+          className={'font-display mt-5 font-semibold ' + (p.stampIn ? 'ir-stamp' : '')}
+          style={{ fontSize: p.name ? nameSize(display) : 40, lineHeight: 1, letterSpacing: '-0.045em' }}
         >
           {display}
         </p>
-        <p className="mt-3 text-[17px] font-semibold leading-snug" style={{ opacity: p.rolling ? 0 : 1 }}>
+        <p className="mt-2 text-[16px] font-medium leading-snug" style={{ opacity: p.rolling ? 0 : 0.88 }}>
           {p.tagline}
         </p>
       </div>
@@ -117,19 +121,19 @@ export const CardFace = forwardRef<HTMLDivElement, CardFaceProps>(function CardF
       {/* Stat line */}
       <div className="flex items-end justify-between gap-4 px-5 pt-4">
         <div className="min-w-0">
-          <p className="font-display text-[52px] font-extrabold uppercase leading-[0.85]">{p.topLabel}</p>
+          <p className="font-display text-[37px] font-semibold leading-[0.98]">{p.topLabel}</p>
           <p className="mt-2 text-[13px] leading-snug text-text2">{p.strongerLine}</p>
         </div>
         <div className="shrink-0 text-right">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.08em] text-textmut">Score</p>
-          <p className="font-display text-[36px] font-bold leading-none">{p.score}</p>
+          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-textmut">Score</p>
+          <p className="font-display mt-0.5 text-[34px] font-semibold leading-none">{p.score}</p>
           {p.dots ? <p className="tnum mt-1 text-[11px] font-semibold text-textmut">DOTS {Math.round(p.dots)}</p> : null}
         </div>
       </div>
-      <p className="px-5 pt-1.5 text-[11px] font-medium text-textmut">Adjusted for age and bodyweight</p>
+      <p className="px-5 pt-1.5 text-[11px] text-textmut">Adjusted for age and bodyweight</p>
 
       {/* Per-lift gauges */}
-      <div className="mt-4 flex flex-col gap-3 border-t border-[#2A2A2D] px-5 pt-4">
+      <div className="mx-5 mt-4 flex flex-col gap-3.5 border-t border-[#24221f] pt-4">
         {p.lifts.map((l) => (
           <div key={l.name} style={{ opacity: l.unranked ? 0.7 : 1 }}>
             <div className="flex items-baseline justify-between gap-3">
@@ -146,18 +150,15 @@ export const CardFace = forwardRef<HTMLDivElement, CardFaceProps>(function CardF
               </span>
             </div>
             {!l.unranked && (
-              <div className="relative mt-1.5 h-[6px] w-full overflow-hidden rounded-full" style={{ background: '#2A2A2D' }}>
+              <div className="relative mt-2 h-[4px] w-full overflow-hidden rounded-full" style={{ background: '#22211f' }}>
                 <div
                   className="h-full rounded-full"
                   style={{
                     width: p.barsFilled === false ? '0%' : `${Math.max(2, Math.round(l.pct))}%`,
-                    background: p.color,
+                    background: `linear-gradient(90deg, ${p.color}, ${p.light})`,
                     transition: 'width 900ms cubic-bezier(0.2,0.8,0.2,1)',
                   }}
                 />
-                {TICKS.map((t) => (
-                  <span key={t} aria-hidden className="absolute top-0 h-full" style={{ left: `${t}%`, width: 2, background: '#141415' }} />
-                ))}
               </div>
             )}
           </div>
@@ -169,8 +170,8 @@ export const CardFace = forwardRef<HTMLDivElement, CardFaceProps>(function CardF
           {p.stamps.map((s) => (
             <span
               key={s}
-              className="rounded-md px-2 py-1 text-[11px] font-bold uppercase tracking-[0.06em]"
-              style={{ border: '1.5px solid #F3F1EC', color: '#F3F1EC' }}
+              className="rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.07em]"
+              style={{ border: '1px solid rgba(200,169,106,0.5)', color: 'var(--color-gold)' }}
             >
               {s}
             </span>
@@ -179,16 +180,17 @@ export const CardFace = forwardRef<HTMLDivElement, CardFaceProps>(function CardF
       )}
 
       {!p.bare ? (
-        <div className="mt-4 flex items-center justify-between border-t border-[#2A2A2D] px-5 py-3.5">
-          <span className="font-display text-[20px] font-bold uppercase leading-none">Beat my {p.score}</span>
+        <div className="mx-5 mt-4 flex items-center justify-between border-t border-[#24221f] py-3.5">
+          <span className="font-display text-[18px] font-semibold leading-none">Beat my {p.score}</span>
           <span className="text-right text-[12px] leading-tight text-textmut">
-            <span className="block font-semibold text-text2">{shareHost()}</span>
+            <span className="block font-medium text-text2">{shareHost()}</span>
             {HANDLE}
           </span>
         </div>
       ) : (
         <div className="h-5" />
       )}
+      </div>
     </div>
   );
 });

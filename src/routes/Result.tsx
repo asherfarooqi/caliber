@@ -85,7 +85,7 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
       <SiteShell tab={null}>
         <div className="flex flex-col items-start gap-5 pt-16">
           <p className="eyebrow">Broken link</p>
-          <h1 className="font-display text-[56px] font-extrabold uppercase leading-[0.88] text-text">That card didn't load.</h1>
+          <h1 className="font-display text-[40px] font-semibold leading-[0.98] text-text">That card didn't load.</h1>
           <p className="text-text2">The link is broken or incomplete. Ask for it again, or get your own.</p>
           <div className="w-full max-w-[280px]">
             <PrimaryButton onClick={goToLanding}>Get my type</PrimaryButton>
@@ -153,7 +153,7 @@ function ViewerIntro({ result, opponent }: { result: IronRankResult; opponent: I
   return (
     <div className="mb-6">
       <p className="eyebrow">{opponent ? 'A Caliber head-to-head' : 'Someone shared their Caliber'}</p>
-      <h1 className="font-display mt-2 text-[44px] font-extrabold uppercase leading-[0.9] text-text">
+      <h1 className="font-display mt-2 text-[32px] font-semibold leading-[0.98] text-text">
         {opponent
           ? 'Who’s actually stronger?'
           : `They’re ${arch ? withArticle(arch.name) : topPercent(result.composite.overallPct)}. What are you?`}

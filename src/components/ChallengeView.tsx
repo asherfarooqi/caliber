@@ -44,7 +44,7 @@ export function ChallengeView({
   return (
     <div className="flex w-full flex-col items-center">
       <p className="eyebrow mt-2">{dared ? 'You’ve been challenged' : 'Someone shared their Caliber'}</p>
-      <h1 className="font-display mt-2 text-center text-[44px] font-extrabold uppercase leading-[0.9] text-text">
+      <h1 className="font-display mt-2 text-center text-[32px] font-semibold leading-[0.98] text-text">
         {dared
           ? `${arch ? withArticle(arch.name, true) : 'They'} says beat this.`
           : `They’re ${arch ? withArticle(arch.name) : top}. What are you?`}

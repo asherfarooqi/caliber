@@ -110,7 +110,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
       {mine && (
         <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-surface px-4 py-3">
           <p className="flex items-center gap-3 text-[14px] text-text2">
-            {mineArch && <TypeMark signature={mineArch.signature} color={mineArch.color} size={22} />}
+            {mineArch && <TypeMark signature={mineArch.signature} color={mineArch.light} size={22} />}
             <span>
               Welcome back.{' '}
               {mineArch ? (
@@ -124,7 +124,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
             </span>
           </p>
           <div className="flex gap-2">
-            <Link to="/me" className="inline-flex h-9 items-center rounded-full bg-accent px-4 text-[14px] font-semibold text-ink hover:bg-accent-dim">
+            <Link to="/me" className="inline-flex h-9 items-center rounded-full border border-[#34312c] px-4 text-[14px] font-semibold text-text hover:border-textmut">
               My card
             </Link>
             <button onClick={() => start('welcome_back')} className="inline-flex h-9 items-center rounded-full border border-line px-4 text-[14px] font-semibold text-text hover:border-textmut">
@@ -139,8 +139,8 @@ export function Landing({ onStart }: { onStart: () => void }) {
         <div>
           <p className="eyebrow">Ranked for your age and bodyweight</p>
           <h1
-            className="font-display mt-3 font-extrabold uppercase text-text"
-            style={{ fontSize: 'clamp(3.6rem, 15vw, 7rem)', lineHeight: 0.86 }}
+            className="font-display mt-3 font-semibold text-text"
+            style={{ fontSize: 'clamp(3.1rem, 13.4vw, 5.75rem)', lineHeight: 0.98, letterSpacing: '-0.045em' }}
           >
             {headline}
           </h1>
@@ -150,7 +150,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
           <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:items-center">
             <button
               onClick={() => start('hero')}
-              className="inline-flex h-[58px] items-center justify-center rounded-full bg-accent px-9 text-[17px] font-semibold text-ink transition-colors hover:bg-accent-dim sm:w-auto"
+              className="btn-gold inline-flex h-[58px] items-center justify-center rounded-full px-10 text-[17px] font-semibold sm:w-auto"
             >
               Get my type
             </button>
@@ -177,12 +177,12 @@ export function Landing({ onStart }: { onStart: () => void }) {
                       aria-pressed={on}
                       className="inline-flex h-9 items-center gap-2 rounded-full border px-3 text-[14px] font-semibold transition-colors"
                       style={{
-                        background: on ? t.color : 'transparent',
+                        background: on ? `linear-gradient(150deg, ${t.color}, ${t.deep})` : 'transparent',
                         borderColor: on ? t.color : 'var(--color-line)',
-                        color: on ? 'var(--color-ink)' : 'var(--color-text2)',
+                        color: on ? '#F4F0E8' : 'var(--color-text2)',
                       }}
                     >
-                      <TypeMark signature={t.signature} size={13} color={on ? '#0B0B0C' : t.color} />
+                      <TypeMark signature={t.signature} size={13} color={on ? '#F4F0E8' : t.light} />
                       {t.name}
                     </button>
                   </li>
@@ -202,7 +202,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
       {/* The types */}
       <section className="mt-24" aria-labelledby="all-types">
         <div className="flex items-end justify-between gap-4">
-          <h2 id="all-types" className="font-display text-[44px] font-extrabold uppercase leading-[0.9] text-text md:text-[56px]">
+          <h2 id="all-types" className="font-display text-[32px] font-semibold leading-[0.98] text-text md:text-[40px]">
             Ten types.
             <br className="sm:hidden" /> One is yours.
           </h2>
@@ -222,7 +222,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
       {/* Quick checks: one question, one screen */}
       <section className="mt-24 grid gap-8 lg:grid-cols-[1fr_1.4fr]" aria-labelledby="checks">
         <div>
-          <h2 id="checks" className="font-display text-[44px] font-extrabold uppercase leading-[0.9] text-text md:text-[56px]">
+          <h2 id="checks" className="font-display text-[32px] font-semibold leading-[0.98] text-text md:text-[40px]">
             Just one lift?
           </h2>
           <p className="mt-4 max-w-sm text-[16px] leading-relaxed text-text2">
@@ -233,7 +233,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
           {CHECKS.map((c, i) => (
             <li key={c.to} className="border-b border-line">
               <Link to={c.to} className="group flex items-center gap-5 py-5">
-                <span className="font-display w-8 shrink-0 text-[22px] font-bold text-textmut">{String(i + 1).padStart(2, '0')}</span>
+                <span className="font-display w-8 shrink-0 text-[20px] font-semibold text-textmut">{String(i + 1).padStart(2, '0')}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block text-[18px] font-semibold text-text">{c.title}</span>
                   <span className="mt-0.5 block text-[14px] text-textmut">{c.sub}</span>
@@ -247,7 +247,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
 
       {/* How it works */}
       <section className="mt-24" aria-labelledby="how">
-        <h2 id="how" className="font-display text-[44px] font-extrabold uppercase leading-[0.9] text-text md:text-[56px]">
+        <h2 id="how" className="font-display text-[32px] font-semibold leading-[0.98] text-text md:text-[40px]">
           How it works
         </h2>
         <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
@@ -256,26 +256,28 @@ export function Landing({ onStart }: { onStart: () => void }) {
             ['We rank each lift', 'Against published strength standards for your sex, adjusted for your age and bodyweight.'],
             ['Get your type and your card', 'Which side of your body leads, where you rank overall, and a card to post or challenge a friend with.'],
           ].map(([h, p], i) => (
-            <li key={h} className="border-t-2 border-text pt-4">
-              <p className="font-display text-[20px] font-bold text-textmut">{String(i + 1).padStart(2, '0')}</p>
+            <li key={h} className="border-t border-line pt-5">
+              <p className="font-display text-[18px] font-semibold text-gold">{String(i + 1).padStart(2, '0')}</p>
               <p className="mt-2 text-[19px] font-semibold text-text">{h}</p>
               <p className="mt-2 text-[15px] leading-relaxed text-text2">{p}</p>
             </li>
           ))}
         </ol>
-        <div className="mt-12 flex flex-col items-start gap-3 rounded-3xl bg-text px-6 py-8 text-ink md:flex-row md:items-center md:justify-between md:px-10">
+        <div className="metal mt-12 rounded-3xl">
+        <div className="flex flex-col items-start gap-3 rounded-[23px] px-6 py-8 md:flex-row md:items-center md:justify-between md:px-10" style={{ background: 'radial-gradient(90% 120% at 100% 0%, rgba(200,169,106,0.16), transparent 60%), linear-gradient(165deg, #151514, #0c0c0c)' }}>
           <div>
-            <p className="font-display text-[40px] font-extrabold uppercase leading-[0.9]">Settle it with your crew.</p>
-            <p className="mt-2 max-w-md text-[15px] leading-relaxed text-ink/75">
+            <p className="font-display text-[32px] font-semibold leading-[1]">Settle it with your crew.</p>
+            <p className="mt-3 max-w-md text-[15px] leading-relaxed text-text2">
               Every card comes with a challenge link. Your friend enters their lifts and you both get the head-to-head.
             </p>
           </div>
           <button
             onClick={() => start('crew_band')}
-            className="mt-2 inline-flex h-[54px] shrink-0 items-center justify-center rounded-full bg-ink px-8 text-[16px] font-semibold text-text transition-opacity hover:opacity-85 md:mt-0"
+            className="btn-gold mt-3 inline-flex h-[54px] shrink-0 items-center justify-center rounded-full px-8 text-[16px] font-semibold md:mt-0"
           >
             Get my type
           </button>
+        </div>
         </div>
       </section>
     </SiteShell>

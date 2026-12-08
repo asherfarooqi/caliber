@@ -184,6 +184,12 @@ export function topPercent(percentile: number): string {
   return top >= 10 ? `top ${Math.round(top)}%` : `top ${top.toFixed(1)}%`;
 }
 
+/** "Top 26%": topPercent() for the start of a line or a headline. */
+export function topLabel(percentile: number): string {
+  const t = topPercent(percentile);
+  return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
 /**
  * "Stronger than X%" that always agrees with topPercent(): the two add up to
  * 100 wherever the top figure is a whole number.

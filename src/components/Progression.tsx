@@ -61,7 +61,7 @@ export function RoadToType({ result, source }: { result: IronRankResult; source:
 
   return (
     <section className="w-full rounded-3xl border border-line bg-surface p-5" aria-labelledby={`road-${source}`}>
-      <h2 id={`road-${source}`} className="font-display text-[32px] font-extrabold uppercase leading-none text-text">
+      <h2 id={`road-${source}`} className="font-display text-[26px] font-semibold leading-none text-text">
         Road to your next type
       </h2>
       <p className="mt-2 text-[14px] text-textmut">
@@ -75,9 +75,9 @@ export function RoadToType({ result, source }: { result: IronRankResult; source:
             const saved = isGoal(s);
             return (
               <li key={`${s.target}-${s.lift}`} className="flex items-start gap-3 border-t border-line py-4">
-                <TypeMark signature={t.signature} color={t.color} size={26} style={{ marginTop: 2, flexShrink: 0 }} />
+                <TypeMark signature={t.signature} color={t.light} size={26} style={{ marginTop: 2, flexShrink: 0 }} />
                 <div className="min-w-0 flex-1">
-                  <Link to={`/types/${typeSlug(t.id)}`} className="font-display text-[26px] font-extrabold uppercase leading-none text-text hover:underline">
+                  <Link to={`/types/${typeSlug(t.id)}`} className="font-display text-[21px] font-semibold leading-none text-text hover:underline">
                     {t.name}
                   </Link>
                   <p className="mt-1.5 text-[14px] leading-snug text-text2">{roadSentence(s)}.</p>
@@ -102,9 +102,9 @@ export function RoadToType({ result, source }: { result: IronRankResult; source:
         const t = ARCHETYPES[r.target];
         return (
           <div key={r.region} className="flex items-start gap-3 border-t border-line py-4">
-            <TypeMark signature={t.signature} color={t.color} size={26} style={{ marginTop: 2, flexShrink: 0 }} />
+            <TypeMark signature={t.signature} color={t.light} size={26} style={{ marginTop: 2, flexShrink: 0 }} />
             <div className="min-w-0 flex-1">
-              <Link to={`/types/${typeSlug(t.id)}`} className="font-display text-[26px] font-extrabold uppercase leading-none text-text hover:underline">
+              <Link to={`/types/${typeSlug(t.id)}`} className="font-display text-[21px] font-semibold leading-none text-text hover:underline">
                 {t.name}
               </Link>
               <p className="mt-1.5 text-[14px] leading-snug text-text2">
@@ -149,7 +149,7 @@ export function ClubsPanel({ result }: { result: IronRankResult }) {
   return (
     <section className="w-full rounded-3xl border border-line bg-surface p-5" aria-label="Clubs">
       <div className="flex items-baseline justify-between">
-        <h2 className="font-display text-[32px] font-extrabold uppercase leading-none text-text">Clubs</h2>
+        <h2 className="font-display text-[26px] font-semibold leading-none text-text">Clubs</h2>
         <Link to="/standards/1000-lb-club" className="text-[13px] font-semibold text-textmut hover:text-text">
           Plate math
         </Link>

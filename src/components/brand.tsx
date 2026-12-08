@@ -2,17 +2,16 @@ import type { CSSProperties } from 'react';
 import { APP_NAME } from '../config';
 
 /**
- * The wordmark: compressed caps, chalk, one signal-red full stop. The only
- * place the red appears outside an error.
+ * The wordmark: lowercase, tight, bone, with a champagne full stop.
  */
 export function Wordmark({ size = 22, className = '', ink }: { size?: number; className?: string; ink?: string }) {
   return (
     <span
-      className={'font-display inline-block font-extrabold uppercase leading-none ' + className}
-      style={{ fontSize: size, letterSpacing: '0.01em', color: ink ?? 'var(--color-text)' }}
+      className={'font-display inline-block font-bold leading-none ' + className}
+      style={{ fontSize: size, letterSpacing: '-0.045em', color: ink ?? 'var(--color-text)' }}
     >
-      {APP_NAME}
-      <span style={{ color: 'var(--color-signal)' }}>.</span>
+      {APP_NAME.toLowerCase()}
+      <span style={{ color: 'var(--color-gold)' }}>.</span>
     </span>
   );
 }
@@ -56,8 +55,17 @@ export function TypeMark({
   );
 }
 
-/** Ink colour for text on a type colour block (all type colours are light enough). */
-export const ON_COLOR = '#0B0B0C';
+/** Text colour on a type colour block (all type colours are deep jewel tones). */
+export const ON_COLOR = '#F4F0E8';
+
+/** The colour block: a jewel-tone gradient with a soft top highlight. */
+export function typeBlock(color: string, deep: string): CSSProperties {
+  return {
+    background: `linear-gradient(150deg, ${color} 0%, ${deep} 100%)`,
+    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16)',
+    color: ON_COLOR,
+  };
+}
 
 /** #RRGGBB + alpha → rgba() string. */
 export function hexA(hex: string, alpha: number): string {
