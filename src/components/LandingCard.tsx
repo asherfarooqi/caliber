@@ -1,160 +1,121 @@
-import { useEffect, useRef, useState } from 'react';
-import { APP_NAME, HANDLE, shareHost } from '../config';
+import { HANDLE, shareHost } from '../config';
+import { ARCHETYPES, type ArchetypeId } from '../data/archetypes';
 
 /**
- * The landing hero: a real-looking result card that auto-cycles through
- * archetypes. It is DELIBERATELY not the live ResultCard — that would pull the
- * scoring engine and html-to-image onto the landing's critical path (P0: speed).
- * This is hand-rolled CSS with hardcoded sample data so the landing chunk stays
- * tiny. It shows both the *format* (here's what you get) and the *variety*
- * (which type am I?). Fixed height = zero layout shift while it cycles.
+ * The landing preview: the same layout as the real result card (ResultCard),
+ * hand-rolled with sample numbers so the landing never loads the scoring engine
+ * or html-to-image (P0: speed). Controlled — the landing cycles it and the
+ * type list drives it — so what you preview is exactly what you'll get.
+ *
+ * Sample percentiles are chosen so each one would really classify as its type
+ * under src/lib/classify.ts (sample data, not a real person).
  */
 interface Sample {
-  name: string;
-  icon: string;
-  color: string;
-  glow: number;
-  tagline: string;
-  top: string;
-  /** The "stronger than X%" line, matching the sample's top-% (sample data). */
-  rarity: string;
-  /** Breakdown bar fills (0–1) for press / pull / legs — for format realism. */
-  bars: [number, number, number];
+  lifts: [string, number][]; // [lift, percentile]
+  chip: string;
 }
 
-const SAMPLES: Sample[] = [
-  {
-    name: 'Different Breed',
-    icon: '★',
-    color: '#FFD45E',
-    glow: 0.6,
-    tagline: 'Strong everywhere. Quietly unfair.',
-    top: 'Top 1%',
-    rarity: 'stronger than 99% of men who lift',
-    bars: [0.92, 0.95, 0.9],
-  },
-  {
-    name: 'Glass Cannon',
-    icon: '▲',
-    color: '#5FD0E6',
-    glow: 0.5,
-    tagline: 'All press. No foundation.',
-    top: 'Top 8%',
-    rarity: 'stronger than 92% of men who lift',
-    bars: [0.93, 0.62, 0.34],
-  },
-  {
-    name: 'The Mule',
-    icon: '▼',
-    color: '#E8A14E',
-    glow: 0.5,
-    tagline: 'Pulls everything. Presses nothing.',
-    top: 'Top 11%',
-    rarity: 'stronger than 89% of men who lift',
-    bars: [0.36, 0.9, 0.82],
-  },
-  {
-    name: 'Mirror Athlete',
-    icon: '▲',
-    color: '#C9B6FF',
-    glow: 0.46,
-    tagline: 'Built top-down.',
-    top: 'Top 14%',
-    rarity: 'stronger than 86% of men who lift',
-    bars: [0.84, 0.7, 0.58],
-  },
-];
+export const SAMPLES: Record<ArchetypeId, Sample> = {
+  glass_cannon: { chip: 'M · 23 · 78KG', lifts: [['Bench Press', 88], ['Back Squat', 52], ['Deadlift', 66]] },
+  the_mule: { chip: 'M · 29 · 92KG', lifts: [['Bench Press', 52], ['Back Squat', 88], ['Deadlift', 92]] },
+  different_breed: { chip: 'M · 27 · 88KG', lifts: [['Bench Press', 95], ['Back Squat', 96], ['Deadlift', 97]] },
+  deadlift_demon: { chip: 'F · 31 · 64KG', lifts: [['Bench Press', 55], ['Back Squat', 60], ['Deadlift', 96]] },
+  powerbuilder: { chip: 'M · 28 · 84KG', lifts: [['Bench Press', 70], ['Back Squat', 74], ['Deadlift', 72]] },
+  mirror_athlete: { chip: 'F · 24 · 59KG', lifts: [['Bench Press', 82], ['Back Squat', 68], ['Deadlift', 70]] },
+  squat_monster: { chip: 'F · 26 · 70KG', lifts: [['Bench Press', 52], ['Back Squat', 94], ['Deadlift', 58]] },
+  bench_boss: { chip: 'M · 22 · 81KG', lifts: [['Bench Press', 92], ['Back Squat', 55], ['Deadlift', 60]] },
+  press_machine: { chip: 'M · 33 · 86KG', lifts: [['Overhead Press', 93], ['Bench Press', 60], ['Back Squat', 58]] },
+  prospect: { chip: 'M · 19 · 70KG', lifts: [['Bench Press', 30], ['Back Squat', 22], ['Deadlift', 28]] },
+};
 
-const BAR_LABELS = ['PRESS', 'PULL', 'LEGS'];
+const tierOf = (p: number) =>
+  p >= 99 ? 'World Class' : p >= 95 ? 'Elite' : p >= 80 ? 'Advanced' : p >= 50 ? 'Intermediate' : p >= 20 ? 'Novice' : 'Untrained';
 
-export function LandingCard() {
-  const [i, setI] = useState(0);
-  const reduced = useRef(false);
-
-  useEffect(() => {
-    try {
-      reduced.current = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    } catch {
-      /* default to motion on */
-    }
-    if (reduced.current) return;
-    const t = setInterval(() => setI((p) => (p + 1) % SAMPLES.length), 2600);
-    return () => clearInterval(t);
-  }, []);
-
-  const s = SAMPLES[i];
+export function LandingCard({ id }: { id: ArchetypeId }) {
+  const a = ARCHETYPES[id];
+  const s = SAMPLES[id];
+  const mean = s.lifts.reduce((t, [, p]) => t + p, 0) / s.lifts.length;
+  const top = Math.min(99, Math.max(0.1, 100 - mean));
+  const topTxt = top >= 10 ? `${Math.round(top)}%` : `${top.toFixed(1)}%`;
+  const score = Math.round(mean * 10);
+  const longest = Math.max(...a.name.split(' ').map((w) => w.length));
+  const nameSize = longest >= 11 ? 30 : longest >= 9 ? 36 : 42;
 
   return (
     <div
-      className="relative w-full overflow-hidden rounded-[var(--radius-card)] border"
+      className="relative w-full overflow-hidden"
+      aria-label={`Example result card: ${a.name}`}
+      role="img"
       style={{
-        borderColor: `${s.color}40`,
-        background: `radial-gradient(120% 80% at 50% -20%, ${hexA(s.color, 0.16 * s.glow)}, transparent 55%), var(--color-surface)`,
-        boxShadow: `0 0 0 1px ${hexA(s.color, 0.08)}, 0 18px 50px -20px ${hexA(s.color, 0.5 * s.glow)}`,
-        transition: 'border-color 0.5s ease, box-shadow 0.5s ease',
+        borderRadius: 22,
+        border: '1px solid var(--color-line)',
+        background: `radial-gradient(120% 70% at 50% 0%, ${hexA(a.color, a.glow * 0.45)} 0%, transparent 62%), #111216`,
+        transition: 'background 0.5s ease',
       }}
     >
-      <div className="flex flex-col gap-2.5 p-4">
-        {/* Header */}
-        <div className="flex items-center justify-between">
-          <p className="font-display text-[15px] font-black tracking-tight text-text">
-            {APP_NAME}
-            <span className="text-accent">.</span>
-          </p>
-          <span className="font-mono rounded-md border border-line bg-raised px-2 py-1 text-[10px] font-bold text-textmut">
-            M · 24 · 84KG
+      <div aria-hidden className="absolute inset-x-0 top-0 h-1" style={{ background: a.color, transition: 'background 0.5s ease' }} />
+      <div className="flex flex-col p-5 sm:p-6">
+        <div className="mt-1 flex items-center justify-between">
+          <span className="font-display text-[17px] font-extrabold tracking-tight text-text">
+            CALIBER<span className="text-accent">.</span>
           </span>
+          <span className="font-mono rounded-full bg-raised px-2.5 py-1 text-[10px] font-bold text-text2">{s.chip}</span>
         </div>
 
-        {/* Cycling identity block — fixed min-height kills layout shift */}
-        <div key={i} className="ir-fade-up flex flex-col items-center text-center" style={{ minHeight: 138 }}>
-          <span className="text-2xl leading-none" style={{ color: s.color }}>
-            {s.icon}
+        {/* key → re-mount = the same stamp-in as the real reveal */}
+        <div key={id} className="ir-fade-up mt-5 flex flex-col items-center text-center">
+          <p className="font-mono text-[10px] uppercase tracking-[0.28em] text-textmut">My lifter type</p>
+          <span aria-hidden className="mt-2 font-sans text-[22px] leading-none" style={{ color: a.color }}>
+            {a.icon}
           </span>
-          <p className="font-mono mt-1.5 text-[10px] uppercase tracking-[0.25em] text-textmut">Lifter Type</p>
-          <h3
-            className="font-display mt-1 text-[28px] font-black leading-[0.95] tracking-[-0.02em]"
-            style={{ color: s.color }}
+          <p
+            className="font-display mt-1.5 flex min-h-[2.1em] items-center font-black uppercase leading-[0.92]"
+            style={{ color: a.color, fontSize: nameSize, letterSpacing: '-0.02em' }}
           >
-            {s.name}
-          </h3>
-          <p className="mt-1 text-[13px] leading-snug text-text2">{s.tagline}</p>
-          <p className="font-display mt-2.5 text-[30px] font-black leading-none text-text">{s.top}</p>
-          <p className="mt-1 text-[12px] text-text2">{s.rarity}</p>
+            {a.name}
+          </p>
+          <p className="font-display mt-2 text-[17px] font-extrabold tracking-tight" style={{ color: a.color }}>
+            {a.tagline}
+          </p>
+          <p className="font-display mt-4 text-[2rem] font-black leading-none text-text">Top {topTxt}</p>
+          <p className="mt-1.5 text-[13px] text-text2">
+            stronger than <span className="font-bold text-text">{Math.min(99, Math.floor(mean))}%</span> of{' '}
+            {s.chip.startsWith('F') ? 'women' : 'men'} who lift
+          </p>
         </div>
 
-        {/* Breakdown bars — shows the format */}
-        <div className="flex flex-col gap-1.5">
-          {s.bars.map((fill, b) => (
-            <div key={b} className="flex items-center gap-2">
-              <span className="font-mono w-10 shrink-0 text-[9px] uppercase tracking-wide text-textmut">
-                {BAR_LABELS[b]}
-              </span>
-              <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-raised">
+        <div className="my-4 h-px w-full bg-line" />
+
+        <div className="flex flex-col gap-2.5">
+          {s.lifts.map(([name, p]) => (
+            <div key={name}>
+              <div className="flex items-baseline justify-between">
+                <span className="font-mono text-[10px] font-bold uppercase tracking-wide text-text">{name}</span>
+                <span className="font-mono text-[10px] text-textmut">{tierOf(p)}</span>
+              </div>
+              <div className="mt-1 h-1.5 w-full overflow-hidden rounded-full bg-line">
                 <div
                   className="h-full rounded-full"
-                  style={{ width: `${Math.round(fill * 100)}%`, background: s.color, transition: 'width 0.6s ease' }}
+                  style={{ width: `${p}%`, background: a.color, transition: 'width 0.6s ease, background 0.5s ease' }}
                 />
               </div>
             </div>
           ))}
         </div>
 
-        {/* Footer brand */}
-        <div className="mt-1 flex items-center justify-between border-t border-line pt-2.5">
-          <span className="font-mono text-[10px] font-bold text-textmut">{shareHost()}</span>
-          <span className="font-mono text-[10px] text-textmut">{HANDLE}</span>
+        <div className="mt-4 border-t border-line pt-3 text-center">
+          <p className="font-display text-[14px] font-black tracking-tight" style={{ color: a.color }}>
+            Beat my {score} → {shareHost()}
+          </p>
+          <p className="font-mono mt-1 text-[10px] text-textmut">{HANDLE}</p>
         </div>
       </div>
     </div>
   );
 }
 
-/** #RRGGBB + alpha → rgba() string (kept local so the chunk has no deps). */
+/** #RRGGBB + alpha → rgba() string. */
 function hexA(hex: string, alpha: number): string {
-  const h = hex.replace('#', '');
-  const r = parseInt(h.slice(0, 2), 16);
-  const g = parseInt(h.slice(2, 4), 16);
-  const b = parseInt(h.slice(4, 6), 16);
-  return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  const n = parseInt(hex.slice(1), 16);
+  return `rgba(${(n >> 16) & 255}, ${(n >> 8) & 255}, ${n & 255}, ${alpha})`;
 }

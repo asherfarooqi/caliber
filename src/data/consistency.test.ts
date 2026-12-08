@@ -72,3 +72,16 @@ describe('top-% wording is bounded', async () => {
     expect(topPercent(99.95)).toBe('top 0.1%');
   });
 });
+
+describe('landing preview samples are honest', async () => {
+  const { SAMPLES } = await import('../components/LandingCard');
+  const { classify } = await import('../lib/classify');
+  const ID: Record<string, string> = {
+    'Bench Press': 'bench_press', 'Back Squat': 'back_squat', Deadlift: 'deadlift', 'Overhead Press': 'overhead_press',
+  };
+  it.each(Object.entries(SAMPLES))('%s sample really classifies as that type', (id, s) => {
+    const lifts = s.lifts.map(([n, p]) => ({ id: ID[n], percentile: p, oneRMkg: 0, ratio: 0, adjustedRatio: 0, tier: 'Intermediate' as const }));
+    const overall = lifts.reduce((t, l) => t + l.percentile, 0) / lifts.length;
+    expect(classify(lifts, overall)?.id).toBe(id);
+  });
+});
