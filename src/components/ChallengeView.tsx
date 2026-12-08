@@ -55,13 +55,7 @@ export function ChallengeView({
         see who comes out on top.
       </p>
 
-      <div className="mt-6 w-full">
-        <FitWidth width={CARD_WIDTH}>
-          <ResultCard result={challenger} animate={false} />
-        </FitWidth>
-      </div>
-
-      <div className="sticky bottom-0 -mx-5 mt-6 w-[calc(100%+2.5rem)] bg-bg/95 px-5 pt-3 backdrop-blur pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <div className="mt-5 w-full">
         <button
           onClick={take}
           className="font-display flex w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-black tracking-tight text-[#0E0F12] transition-colors hover:bg-[#ff8a45]"
@@ -69,12 +63,29 @@ export function ChallengeView({
         >
           {dared ? 'Take the test → beat this' : 'Find my type → compare'}
         </button>
-        <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · About a minute</p>
+        <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · Two quick screens</p>
+      </div>
+
+      <div className="mt-6 w-full">
+        <FitWidth width={CARD_WIDTH}>
+          <ResultCard result={challenger} animate={false} />
+        </FitWidth>
+      </div>
+
+      <div className="mt-6 w-full">
+        <button
+          onClick={take}
+          className="font-display flex w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-black tracking-tight text-[#0E0F12] transition-colors hover:bg-[#ff8a45]"
+          style={{ minHeight: 56 }}
+        >
+          {dared ? 'Take the test → beat this' : 'Find my type → compare'}
+        </button>
+        <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · Two quick screens</p>
       </div>
 
       <button
         onClick={onJustRank}
-        className="font-mono mt-2 mb-6 text-sm text-textmut underline-offset-4 transition-colors hover:text-text hover:underline"
+        className="mt-3 mb-6 text-[15px] text-textmut underline-offset-4 transition-colors hover:text-text hover:underline"
       >
         Just rank myself, no comparison
       </button>

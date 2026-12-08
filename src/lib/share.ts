@@ -208,3 +208,25 @@ export function withPopulation(params: URLSearchParams, result: IronRankResult):
   }
   return `/r?${next.toString()}`;
 }
+
+/* ------------------------------ Share attribution ---------------------------- *
+ * Every link a user sends carries a random share id + utm tags, so the viral
+ * loop is measurable: shares per result → opens per share (distinct sid on
+ * challenge_viewed / result_viewed) → completions per open.
+ * ----------------------------------------------------------------------------- */
+
+export function newShareId(): string {
+  try {
+    return crypto.randomUUID().replace(/-/g, '').slice(0, 10);
+  } catch {
+    return Math.random().toString(36).slice(2, 12);
+  }
+}
+
+export function tagShareUrl(url: string, medium: 'challenge' | 'verdict', sid: string): string {
+  const u = new URL(url);
+  u.searchParams.set('sid', sid);
+  u.searchParams.set('utm_source', 'caliber_share');
+  u.searchParams.set('utm_medium', medium);
+  return u.toString();
+}

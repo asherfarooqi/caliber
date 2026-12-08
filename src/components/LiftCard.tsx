@@ -7,9 +7,15 @@ import { formatWeight, fromKg, toKg, type Unit } from '../lib/units';
 import { trackEvent, trackEventOnce } from '../lib/analytics';
 
 /** Sample placeholder number so the field reads as typeable, sized to the lift. */
-function placeholder(unit: Unit, addedLoad: boolean, perHand: boolean): string {
-  if (addedLoad) return unit === 'kg' ? '20' : '45';
-  if (perHand) return unit === 'kg' ? '20' : '45';
+const BIG_PLACEHOLDER: Record<string, [string, string]> = {
+  back_squat: ['80', '185'],
+  deadlift: ['100', '225'],
+  leg_press: ['140', '315'],
+};
+function placeholder(id: string, unit: Unit, addedLoad: boolean, perHand: boolean): string {
+  if (addedLoad || perHand) return unit === 'kg' ? '20' : '45';
+  const big = BIG_PLACEHOLDER[id];
+  if (big) return unit === 'kg' ? big[0] : big[1];
   return unit === 'kg' ? '60' : '135';
 }
 
@@ -50,14 +56,14 @@ export function LiftCard({ id }: { id: LiftId }) {
     const affirm = implausible
       ? { text: `That would beat world records — double-check the weight and that you meant ${state.unit}.`, cls: 'text-accent' }
       : res.percentile >= 80
-        ? { text: 'Strong number — top of the pack.', cls: 'text-accent' }
+        ? { text: '✓ Strong number — top of the pack.', cls: 'text-text' }
         : res.percentile >= 40
           ? { text: 'Solid. Right in the mix.', cls: 'text-text2' }
           : { text: 'Logged. That’s your baseline to beat.', cls: 'text-textmut' };
     readout = (
       <>
         <p className="font-mono mt-2.5 text-[13px] text-text2">
-          ≈ <span className="text-text">{formatWeight(est1rm, state.unit)}</span> est. max
+          ≈ <span className="text-text">{formatWeight(est1rm, state.unit)}</span> est. 1RM
           <span className="mx-1.5 text-line">·</span>
           {ratio.toFixed(2)}× BW
           <span className="mx-1.5 text-line">·</span>
@@ -107,10 +113,10 @@ export function LiftCard({ id }: { id: LiftId }) {
 
   return (
     <div className="rounded-2xl border border-line bg-surface p-3.5">
-      <div className="flex items-start justify-between">
-        <div className="flex flex-col">
+      <div className="flex items-start justify-between gap-2">
+        <div className="flex min-w-0 flex-col">
           <div className="flex items-center gap-2">
-            <span className="font-mono text-sm font-bold uppercase tracking-wide text-text">{name}</span>
+            <span className="font-mono min-w-0 break-words text-sm font-bold uppercase tracking-wide text-text [overflow-wrap:anywhere]">{name}</span>
             {!ranked && (
               <span className="font-mono rounded bg-raised px-1.5 py-0.5 text-[9px] uppercase tracking-wide text-textmut">
                 tracked · not ranked
@@ -142,10 +148,10 @@ export function LiftCard({ id }: { id: LiftId }) {
             aria-label={`${name} weight in ${state.unit}${perHand ? ', per dumbbell' : addedLoad ? ', added to bodyweight' : ''}`}
             onWheel={(e) => (e.target as HTMLInputElement).blur()}
             value={draft.weight}
-            placeholder={placeholder(state.unit, addedLoad, perHand)}
+            placeholder={placeholder(id, state.unit, addedLoad, perHand)}
             onChange={(e) => dispatch({ type: 'SET_LIFT_WEIGHT', id, weight: e.target.value })}
             onBlur={fireLiftEvent}
-            className="font-display w-full bg-transparent py-2.5 text-2xl font-extrabold text-text caret-accent outline-none placeholder:text-textmut/40"
+            className="font-display w-full bg-transparent py-2.5 text-2xl font-extrabold text-text caret-accent outline-none placeholder:text-textmut/25"
             style={{ minHeight: 50 }}
           />
           <span className="font-mono ml-2 shrink-0 text-sm font-bold uppercase text-textmut">

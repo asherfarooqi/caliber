@@ -89,6 +89,29 @@ function attribution(): Attribution {
   }
 }
 
+/**
+ * Last touch from a shared link, per session: which share (sid) and what kind
+ * (utm_medium) brought this visit. First-touch attribution above is kept
+ * forever; this one answers "did a friend's link bring them back today?".
+ */
+const TOUCH_KEY = 'caliber_touch';
+function shareTouch(): { touch_share_id?: string; touch_medium?: string } {
+  try {
+    const ss = window.sessionStorage;
+    const p = new URLSearchParams(window.location.search);
+    const sid = p.get('sid');
+    if (sid && /^[a-z0-9]{4,32}$/i.test(sid)) {
+      const t = { touch_share_id: sid, touch_medium: p.get('utm_medium') ?? undefined };
+      ss.setItem(TOUCH_KEY, JSON.stringify(t));
+      return t;
+    }
+    const stored = ss.getItem(TOUCH_KEY);
+    return stored ? JSON.parse(stored) : {};
+  } catch {
+    return {};
+  }
+}
+
 function debugOn(): boolean {
   try {
     if (new URLSearchParams(window.location.search).get('debugEvents') === 'true') {
@@ -157,6 +180,7 @@ export function trackEvent(name: string, props: Props = {}): void {
   try {
     const merged: Props = {
       ...attribution(),
+      ...shareTouch(),
       session_id: sessionId(),
       device_type: deviceType(),
       ...props,

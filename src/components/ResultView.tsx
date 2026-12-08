@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { rankUpSentence, type IronRankResult } from '../lib/result';
 import { ARCHETYPES } from '../data/archetypes';
 import { POP_LABEL, type Population } from '../data/standards';
@@ -27,6 +27,7 @@ export function ResultView({
   onPopulationChange,
   opponent = null,
   animate = true,
+  viewer,
 }: {
   result: IronRankResult;
   onStartOver: () => void;
@@ -34,12 +35,17 @@ export function ResultView({
   onPopulationChange?: (p: Population) => void;
   opponent?: IronRankResult | null;
   animate?: boolean;
+  /** Someone else's link: read-only, with a "find yours" CTA instead of sharing. */
+  viewer?: { onFindMine: () => void };
 }) {
   const cardRef = useRef<HTMLDivElement>(null);
   const h2hRef = useRef<HTMLDivElement>(null);
   const heroRef = opponent ? h2hRef : cardRef;
   const arch = result.archetype ? ARCHETYPES[result.archetype.id] : null;
   const rankUp = rankUpSentence(result);
+  // Resolves once the reveal animation has finished, so exports never capture
+  // a half-rolled name or a mid-count score. Head-to-heads don't animate.
+  const settledRef = useSettledGate(result, !opponent && animate);
 
   const firedH2H = useRef(false);
   useEffect(() => {
@@ -75,13 +81,16 @@ export function ResultView({
     <div className="flex w-full flex-col items-center gap-5">
       <FitWidth width={CARD_WIDTH}>
         {opponent ? (
-          <HeadToHead ref={h2hRef} you={result} them={opponent} />
+          <HeadToHead
+            ref={h2hRef}
+            you={result}
+            them={opponent}
+            labels={viewer ? ['Accepted', 'Challenger'] : undefined}
+          />
         ) : (
-          <ResultCard ref={cardRef} result={result} animate={animate} />
+          <ResultCard ref={cardRef} result={result} animate={animate} onSettled={settledRef.current.resolve} />
         )}
       </FitWidth>
-
-      <ShareActions result={result} cardRef={heroRef} opponent={opponent} />
 
       {/* Comparison group — a toggle here instead of a whole quiz screen. */}
       {!opponent && onPopulationChange && (
@@ -112,7 +121,22 @@ export function ResultView({
         </div>
       )}
 
-      {(rankUp || arch) && (
+      {viewer ? (
+        <div className="w-full">
+          <button
+            onClick={viewer.onFindMine}
+            className="font-display flex w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-black tracking-tight text-[#0E0F12] transition-colors hover:bg-[#ff8a45]"
+            style={{ minHeight: 56 }}
+          >
+            Find my type → compare
+          </button>
+          <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · Two quick screens</p>
+        </div>
+      ) : (
+        <ShareActions result={result} cardRef={heroRef} opponent={opponent} ready={settledRef.current.promise} />
+      )}
+
+      {!(viewer && opponent) && (rankUp || arch) && (
         <section className="flex w-full flex-col gap-3" aria-label="What your result means">
           {arch && (
             <>
@@ -130,11 +154,11 @@ export function ResultView({
                 <span className="font-semibold" style={{ color: ARCHETYPES[arch.rival].color }}>
                   {ARCHETYPES[arch.rival].name}
                 </span>
-                {' — '}challenge one.
+                {viewer ? '.' : ' — challenge one.'}
               </p>
             </>
           )}
-          {rankUp && (
+          {rankUp && !viewer && (
             <p className="text-[13px] leading-snug text-text2">
               <span className="font-bold text-accent">Next rank-up · </span>
               {rankUp}
@@ -166,21 +190,46 @@ export function ResultView({
       </details>
 
       <div className="flex w-full items-center justify-center gap-6 pt-1">
+        {viewer && (
+          <button
+            onClick={viewer.onFindMine}
+            className="text-[15px] text-text2 underline-offset-4 transition-colors hover:text-text hover:underline"
+          >
+            Find my own type
+          </button>
+        )}
         {onEdit && (
           <button
             onClick={onEdit}
-            className="font-mono text-sm text-text2 underline-offset-4 transition-colors hover:text-text hover:underline"
+            className="text-[15px] text-text2 underline-offset-4 transition-colors hover:text-text hover:underline"
           >
             ✎ Edit my lifts
           </button>
         )}
-        <button
+        {!viewer && <button
           onClick={rankAgain}
-          className="font-mono text-sm text-textmut underline-offset-4 transition-colors hover:text-text hover:underline"
+          className="text-[15px] text-textmut underline-offset-4 transition-colors hover:text-text hover:underline"
         >
           ↺ Start over
-        </button>
+        </button>}
       </div>
     </div>
   );
+}
+
+export interface SettledGate {
+  promise: Promise<void>;
+  resolve: () => void;
+}
+
+/** A fresh promise per result; resolved by the card when its reveal finishes. */
+function useSettledGate(result: IronRankResult, waits: boolean): { current: SettledGate } {
+  const gate = useMemo<SettledGate>(() => {
+    let resolve = () => {};
+    const promise = new Promise<void>((r) => (resolve = r));
+    if (!waits) resolve();
+    return { promise, resolve };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [result, waits]);
+  return { current: gate };
 }

@@ -55,3 +55,20 @@ describe('rank-up sentence', () => {
     expect(rankUpSentence(r)).toMatch(/^Add \d+ kg to your bench press for the same 5 reps and it reaches \w+/);
   });
 });
+
+describe('link-preview images', () => {
+  it('every lifter type has a generated og image (run scripts/gen-og.mjs after renaming)', () => {
+    const files = Object.keys(import.meta.glob('../../public/og/*.jpg')).map((f) => f.split('/').pop());
+    for (const id of [...Object.keys(ARCHETYPES), 'default']) {
+      expect(files, id).toContain(`${id}.jpg`);
+    }
+  });
+});
+
+describe('top-% wording is bounded', async () => {
+  const { topPercent } = await import('../lib/result');
+  it('never says "top 100%" or "top 0%"', () => {
+    expect(topPercent(0)).toBe('top 99%');
+    expect(topPercent(99.95)).toBe('top 0.1%');
+  });
+});

@@ -58,12 +58,13 @@ export function Profile() {
               value={state.bodyweight}
               unit={state.unit}
               placeholder={state.unit === 'kg' ? '84' : '185'}
+              showUnit={false}
               invalid={!!bwBad}
               onBlur={() => setTouched((t) => ({ ...t, bw: true }))}
               onChange={(v) => dispatch({ type: 'SET_BODYWEIGHT', bodyweight: v })}
             />
           </div>
-          <div className="w-[116px]">
+          <div className="w-[116px] [&_button]:min-h-[74px]">
             <Segmented
               ariaLabel="Weight units"
               options={UNIT_OPTIONS}

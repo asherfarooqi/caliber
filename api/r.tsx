@@ -39,15 +39,29 @@ export default async function handler(req: Request): Promise<Response> {
   const top = Number.isFinite(pct) ? Math.max(0.1, 100 - pct) : null;
   const topLabel = top !== null ? `Top ${top >= 10 ? Math.round(top) : top.toFixed(1)}%` : null;
 
+  // A head-to-head (verdict) link: name both sides, no scores — the card
+  // re-ranks both in one comparison group, so raw scores here could disagree.
+  let vsName: string | null = null;
+  try {
+    const vs = url.searchParams.get('vs');
+    if (vs) vsName = ARCH_NAME[new URLSearchParams(vs).get('ar') ?? ''] ?? null;
+  } catch {
+    vsName = null;
+  }
+
   // Lead with identity + percentile, not the raw score.
-  const title = dared && archName
+  const title = !dared && archName && vsName
+    ? `${archName} vs ${vsName} — CALIBER head-to-head`
+    : dared && archName
     ? `${/^The /.test(archName) ? archName : `A ${archName}`} challenged you — CALIBER`
     : archName
     ? `${archName}${topLabel ? ` · ${topLabel}` : ''} — CALIBER`
     : topLabel
       ? `${topLabel} lifter — CALIBER`
       : 'CALIBER — What kind of lifter are you?';
-  const desc = dared && topLabel
+  const desc = !dared && archName && vsName
+    ? 'The challenge was answered. See who came out on top — then find your own lifter type.'
+    : dared && topLabel
     ? `${topLabel} for their age and bodyweight. Think you can beat them? Find your lifter type.`
     : Number.isFinite(pct)
     ? `Stronger than ${Math.round(pct)}% of lifters, adjusted for age & bodyweight. What kind of lifter are you?`

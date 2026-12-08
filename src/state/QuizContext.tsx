@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useReducer, type ReactNode, type Dispatch } from 'react';
-import { quizReducer, initialState, loadPersisted, persist, type Action, type QuizState } from './quizReducer';
+import { quizReducer, initialState, loadPersisted, persist, STEP_COUNT, type Action, type QuizState } from './quizReducer';
 
 interface QuizContextValue {
   state: QuizState;
@@ -12,7 +12,9 @@ const QuizContext = createContext<QuizContextValue | null>(null);
 export function QuizProvider({ children, initialStep }: { children: ReactNode; initialStep?: number }) {
   const [state, dispatch] = useReducer(quizReducer, undefined, () => {
     const saved = loadPersisted() ?? initialState;
-    return initialStep === undefined ? saved : { ...saved, step: initialStep };
+    const step = Number(initialStep);
+    if (!Number.isInteger(step)) return saved;
+    return { ...saved, step: Math.max(0, Math.min(STEP_COUNT - 1, step)) };
   });
   useEffect(() => persist(state), [state]);
   return <QuizContext.Provider value={{ state, dispatch }}>{children}</QuizContext.Provider>;

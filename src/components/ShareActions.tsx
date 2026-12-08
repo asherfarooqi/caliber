@@ -3,7 +3,7 @@ import { toBlob } from 'html-to-image';
 import type { IronRankResult } from '../lib/result';
 import { topPercent } from '../lib/result';
 import { compareResults } from '../lib/compare';
-import { challengeLink, shareLink } from '../lib/share';
+import { challengeLink, newShareId, shareLink, tagShareUrl } from '../lib/share';
 import { shareOrigin } from '../config';
 import { ARCHETYPES, withArticle } from '../data/archetypes';
 import { trackEvent } from '../lib/analytics';
@@ -15,7 +15,8 @@ type Kind = 'card' | 'story';
 async function nodeToBlob(node: HTMLElement, pixelRatio: number): Promise<Blob> {
   // Fonts must be loaded or the PNG falls back to system fonts (§6.1).
   await document.fonts.ready;
-  const blob = await toBlob(node, { pixelRatio, cacheBust: true, backgroundColor: '#0E0F12' });
+  // No cacheBust: it appends ?t=… to font URLs and re-downloads every webfont.
+  const blob = await toBlob(node, { pixelRatio, backgroundColor: '#0E0F12' });
   if (!blob) throw new Error('empty export');
   return blob;
 }
@@ -68,10 +69,13 @@ export function ShareActions({
   result,
   cardRef,
   opponent,
+  ready,
 }: {
   result: IronRankResult;
   cardRef: RefObject<HTMLDivElement | null>;
   opponent?: IronRankResult | null;
+  /** Resolves when the on-screen card has finished its reveal animation. */
+  ready?: Promise<void>;
 }) {
   const [busy, setBusy] = useState<Kind | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -80,17 +84,21 @@ export function ShareActions({
   const [nativeFiles] = useState(canShareFiles);
   const origin = shareOrigin() || window.location.origin;
 
+  const toastTimer = useRef<number | undefined>(undefined);
   const flash = (msg: string) => {
     setToast(msg);
-    window.setTimeout(() => setToast(null), 2600);
+    window.clearTimeout(toastTimer.current);
+    toastTimer.current = window.setTimeout(() => setToast(null), 2600);
   };
 
   const render = (kind: Kind): Promise<Blob> => {
     const hit = cache.current[kind];
     if (hit) return hit;
-    const node = kind === 'card' ? cardRef.current : storyRef.current;
-    if (!node) return Promise.reject(new Error('no node'));
-    const p = nodeToBlob(node, kind === 'card' ? 3 : 1);
+    const p = (kind === 'card' ? (ready ?? Promise.resolve()) : Promise.resolve()).then(() => {
+      const node = kind === 'card' ? cardRef.current : storyRef.current;
+      if (!node) throw new Error('no node');
+      return nodeToBlob(node, kind === 'card' ? 3 : 1);
+    });
     p.catch(() => {
       delete cache.current[kind];
     });
@@ -101,21 +109,31 @@ export function ShareActions({
   // Pre-render once the reveal animation has settled; invalidate on any change.
   useEffect(() => {
     cache.current = {};
+    let cancelled = false;
+    // One after the other: parallel renders each refetch the fonts.
     const t = window.setTimeout(() => {
-      render('card').catch(() => {});
-      render('story').catch(() => {});
-    }, 2600);
-    return () => window.clearTimeout(t);
+      render('card')
+        .catch(() => {})
+        .then(() => {
+          if (!cancelled) render('story').catch(() => {});
+        });
+    }, 600);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(t);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [result, opponent]);
 
-  const shareText = async (text: string, url: string, event: string) => {
+  const shareText = async (text: string, rawUrl: string, event: string) => {
     const canNative = typeof navigator !== 'undefined' && !!navigator.share;
-    trackEvent(event, { ...shareEventProps(result), method: canNative ? 'native' : 'clipboard', has_opponent: !!opponent });
+    const sid = newShareId();
+    const url = tagShareUrl(rawUrl, event === 'verdict_shared' ? 'verdict' : 'challenge', sid);
+    trackEvent(event, { ...shareEventProps(result), method: canNative ? 'native' : 'clipboard', has_opponent: !!opponent, share_id: sid });
     if (canNative) {
       try {
         await navigator.share({ title: 'CALIBER', text, url });
-        trackEvent('share_completed', { ...shareEventProps(result), via: event, method: 'native' });
+        trackEvent('share_completed', { ...shareEventProps(result), via: event, method: 'native', share_id: sid });
         return;
       } catch (e) {
         if ((e as DOMException)?.name === 'AbortError') return; // user closed the sheet
@@ -123,7 +141,7 @@ export function ShareActions({
     }
     try {
       await navigator.clipboard.writeText(`${text} ${url}`);
-      trackEvent('share_completed', { ...shareEventProps(result), via: event, method: 'clipboard' });
+      trackEvent('share_completed', { ...shareEventProps(result), via: event, method: 'clipboard', share_id: sid });
       flash('Link copied — paste it in your group chat');
     } catch {
       flash('Couldn’t copy — long-press the address bar to share');

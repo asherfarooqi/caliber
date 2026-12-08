@@ -7,7 +7,8 @@ import {
   isOwn,
   withPopulation,
 } from '../lib/share';
-import { repopulate } from '../lib/result';
+import { repopulate, topPercent, type IronRankResult } from '../lib/result';
+import { ARCHETYPES, withArticle } from '../data/archetypes';
 import { ResultView } from '../components/ResultView';
 import { ChallengeView } from '../components/ChallengeView';
 import { Shell } from '../components/Shell';
@@ -22,9 +23,11 @@ import type { Population } from '../data/standards';
 /**
  * /r links. Rebuilds the card from URL params (authoritative recompute) and
  * frames it by whose it is:
- *  - your own result (refresh, Back/Forward)      → full result view + share
- *  - a head-to-head where YOU are the rival       → the matchup from your side
- *  - anyone else's result, or a `c=1` challenge   → "beat this" invitation
+ *  - your own result (refresh, Back/Forward)        → full result view + share
+ *  - a head-to-head where YOU are the rival         → the matchup from your side
+ *  - a `c=1` challenge                              → "beat this" invitation
+ *  - any other link (incl. your own on another app/device, which we can't
+ *    recognise) → the full card or matchup, read-only, with a "find yours" CTA
  */
 export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
   const params = useMemo(() => new URLSearchParams(window.location.search), []);
@@ -34,7 +37,8 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
   const mine = isOwn(decoded?.input);
   // A verdict sent back to you: the link is theirs, the `vs` side is yours.
   const flipped = !mine && !!opp && isOwn(opp.input);
-  const challengeMode = !!decoded && !mine && !flipped;
+  const challengeMode = !!decoded && !mine && !flipped && isChallenge(params);
+  const viewer = !mine && !flipped && !challengeMode;
 
   const [result, setResult] = useState(flipped ? opp : decoded);
   const opponent = flipped ? decoded : opp;
@@ -70,6 +74,8 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
     if (!result) return;
     trackEvent('edit_lifts_clicked', { previous_strength_score: result.composite.strengthScore });
     persist(stateFromInput(result.input));
+    // Keep the rival so the re-reveal is still a head-to-head.
+    if (opponent) stashChallenger(encodeResult(opponent));
     goToQuiz(1);
   };
 
@@ -119,7 +125,7 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
         <main className="flex-1 py-4">
           <ChallengeView
             challenger={result}
-            dared={isChallenge(params)}
+            dared
             onTakeTest={takeTest}
             onJustRank={() => {
               trackEvent('challenge_declined_rank_solo', {});
@@ -136,7 +142,16 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
     <Shell>
       <Header />
       <main className="flex-1 py-4 pb-10">
+        {viewer && <ViewerIntro result={result} opponent={opponent} />}
         <ResultView
+          viewer={viewer ? {
+            onFindMine: () => {
+              trackEvent('viewer_find_mine_clicked', { has_opponent: !!opponent });
+              // Compare against the person whose card this is.
+              stashChallenger(encodeResult(result));
+              onStartQuiz();
+            },
+          } : undefined}
           result={result}
           opponent={opponent}
           onStartOver={() => {
@@ -149,5 +164,22 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
         />
       </main>
     </Shell>
+  );
+}
+
+/** One line above someone else's card, so it reads as theirs, not yours. */
+function ViewerIntro({ result, opponent }: { result: IronRankResult; opponent: IronRankResult | null }) {
+  const arch = result.archetype ? ARCHETYPES[result.archetype.id] : null;
+  return (
+    <div className="mb-4 text-center">
+      <p className="font-mono text-xs font-bold uppercase tracking-[0.25em] text-accent">
+        {opponent ? 'A Caliber head-to-head' : 'Someone shared their Caliber'}
+      </p>
+      <h1 className="font-display mt-2 text-[1.7rem] font-black leading-[1.05] tracking-tight text-text">
+        {opponent
+          ? 'Who’s actually stronger?'
+          : `They’re ${arch ? withArticle(arch.name) : topPercent(result.composite.overallPct)}. What are you?`}
+      </h1>
+    </div>
   );
 }

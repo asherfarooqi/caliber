@@ -179,7 +179,8 @@ export function rankUpSentence(result: IronRankResult): string | null {
 
 /** "stronger than X%" -> "top Y%" (the flex framing). */
 export function topPercent(percentile: number): string {
-  const top = Math.max(0.1, 100 - percentile);
+  // Bounded both ways: never "top 0%" and never the meaningless "top 100%".
+  const top = Math.min(99, Math.max(0.1, 100 - percentile));
   return top >= 10 ? `top ${Math.round(top)}%` : `top ${top.toFixed(1)}%`;
 }
 

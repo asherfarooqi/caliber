@@ -156,7 +156,7 @@ export function LiftLibrary() {
           type="text"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search a lift to add (bench, rdl, lat pulldown…)"
+          placeholder="Add a lift (leg press, rdl, pulldown…)"
           aria-label="Search lifts to add"
           className="w-full bg-transparent px-2 py-3 text-[15px] text-text outline-none placeholder:text-textmut"
         />
@@ -205,6 +205,12 @@ export function LiftLibrary() {
         Don’t do these? Tap <span className="text-text2">×</span> and add what you actually train —
         leg press, hack squat, machine press, anything.
       </p>
+
+      {state.order.length === 0 && (
+        <p role="status" className="px-1 text-center text-[13px] text-text2">
+          No lifts yet — search above or browse the list below.
+        </p>
+      )}
 
       {/* Explain a disabled Continue: only unranked lifts have numbers so far */}
       {hasOnlyUnranked && (

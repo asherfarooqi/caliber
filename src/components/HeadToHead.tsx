@@ -2,7 +2,7 @@ import { forwardRef } from 'react';
 import { APP_NAME, shareHost } from '../config';
 import { LIFT_BY_ID, TIER_COLOR } from '../data/standards';
 import { ARCHETYPES } from '../data/archetypes';
-import { topPercent, type IronRankResult } from '../lib/result';
+import { repopulate, topPercent, type IronRankResult } from '../lib/result';
 import { compareResults, type Outcome } from '../lib/compare';
 import { CARD_WIDTH } from './ResultCard';
 
@@ -47,7 +47,7 @@ function Column({ s, win }: { s: Side; win: boolean }) {
   return (
     <div
       className="relative flex flex-1 flex-col items-center overflow-hidden text-center"
-      style={{ opacity: win ? 1 : 0.82 }}
+      style={{ opacity: win ? 1 : 0.9 }}
     >
       <span className="font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-textmut">
         {s.label}
@@ -78,12 +78,25 @@ function Column({ s, win }: { s: Side; win: boolean }) {
  */
 export const HeadToHead = forwardRef<
   HTMLDivElement,
-  { you: IronRankResult; them: IronRankResult }
->(function HeadToHead({ you, them }, ref) {
+  {
+    you: IronRankResult;
+    them: IronRankResult;
+    /** Third-party view: name both sides instead of "You" / "Rival". */
+    labels?: [string, string];
+  }
+>(function HeadToHead({ you, them: themRaw, labels }, ref) {
+  const them = repopulate(themRaw, you.input.population);
   const cmp = compareResults(you, them);
   const oc = OUTCOME_COLOR[cmp.outcome];
-  const youSide = sideOf(you, 'You');
-  const themSide = sideOf(them, 'Rival');
+  const youSide = sideOf(you, labels ? labels[0] : 'You');
+  const themSide = sideOf(them, labels ? labels[1] : 'Rival');
+  const verdict = labels
+    ? cmp.outcome === 'tie'
+      ? 'Dead even'
+      : youSide.name === themSide.name
+        ? `${cmp.outcome === 'win' ? labels[0] : labels[1]} wins`
+        : `${(cmp.outcome === 'win' ? youSide : themSide).name} wins`
+    : cmp.verdict;
 
   return (
     <div
@@ -113,7 +126,7 @@ export const HeadToHead = forwardRef<
 
       {/* Verdict */}
       <p className="font-display mt-5 text-center text-[2.4rem] font-black leading-none" style={{ color: oc }}>
-        {cmp.verdict}
+        {verdict}
       </p>
       <p className="mt-1 text-center text-[13px] text-text2">
         {cmp.outcome === 'tie'
@@ -134,6 +147,7 @@ export const HeadToHead = forwardRef<
       {cmp.lifts.length > 0 && (
         <>
           <div className="my-4 h-px w-full" style={{ background: 'var(--color-line)' }} />
+          <p className="font-mono mb-2 text-[10px] uppercase tracking-wide text-textmut">Percentile by lift</p>
           <div className="flex flex-col gap-2">
             {cmp.lifts.map((d) => (
               <div key={d.id} className="flex items-center justify-between">
@@ -142,11 +156,11 @@ export const HeadToHead = forwardRef<
                 </span>
                 <span className="font-mono text-[11px]">
                   <span style={{ color: d.winner === 'you' ? OUTCOME_COLOR.win : 'var(--color-textmut)', fontWeight: d.winner === 'you' ? 700 : 400 }}>
-                    you {Math.round(d.youPct)}
+                    {labels ? '' : 'you '}{Math.round(d.youPct)}
                   </span>
                   <span className="text-line">{'  ·  '}</span>
                   <span style={{ color: d.winner === 'them' ? OUTCOME_COLOR.win : 'var(--color-textmut)', fontWeight: d.winner === 'them' ? 700 : 400 }}>
-                    rival {Math.round(d.themPct)}
+                    {labels ? '' : 'rival '}{Math.round(d.themPct)}
                   </span>
                 </span>
               </div>
@@ -158,7 +172,7 @@ export const HeadToHead = forwardRef<
       {/* Footer — keep the loop going */}
       <div className="mt-4 border-t border-line pt-3 text-center">
         <p className="font-display text-[14px] font-extrabold tracking-tight" style={{ color: oc }}>
-          {cmp.outcome === 'win' ? 'Think you can beat me?' : "Your turn."} → {shareHost()}
+          {labels ? 'Settle it' : cmp.outcome === 'win' ? 'Beat me' : 'Rematch'} → {shareHost()}
         </p>
       </div>
     </div>

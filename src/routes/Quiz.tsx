@@ -29,13 +29,16 @@ function QuizFlow() {
   const [phase, setPhase] = useState<Phase>('quiz');
   const [result, setResult] = useState<IronRankResult | null>(null);
   const [opponent, setOpponent] = useState<IronRankResult | null>(null);
-  // True once this mount has pushed a step entry, so in-app Back can pop it.
-  const pushed = useRef(false);
+  // Guards against a double-tap on Continue skipping the next screen.
+  const lastAdvance = useRef(0);
 
-  const started = useRef(false);
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
+    try {
+      if (window.sessionStorage.getItem('caliber_onboarding_started')) return;
+      window.sessionStorage.setItem('caliber_onboarding_started', '1');
+    } catch {
+      /* fire anyway */
+    }
     trackEvent('onboarding_started', {
       starting_step: STEP_NAMES[state.step],
       units: state.unit,
@@ -77,6 +80,9 @@ function QuizFlow() {
 
   const onContinue = () => {
     if (!valid) return;
+    const now = Date.now();
+    if (now - lastAdvance.current < 400) return;
+    lastAdvance.current = now;
     trackEvent('step_completed', {
       step_name: STEP_NAMES[state.step],
       step_index: state.step,
@@ -89,15 +95,15 @@ function QuizFlow() {
       window.scrollTo(0, 0);
     } else {
       dispatch({ type: 'NEXT' });
-      pushQuizStep(state.step + 1);
-      pushed.current = true;
+      pushQuizStep(state.step + 1, state.step);
       window.scrollTo(0, 0);
     }
   };
 
   const onBack = () => {
     trackEvent('step_back', { from_step: STEP_NAMES[state.step] });
-    if (pushed.current && navState().step === state.step) {
+    const nav = navState();
+    if (nav.step === state.step && nav.from === state.step - 1) {
       window.history.back(); // popstate handler moves the step
     } else {
       const step = state.step - 1;
@@ -113,13 +119,18 @@ function QuizFlow() {
       return;
     }
     const r = buildResult(input);
-    // If this run was a response to a challenge, attach the challenger (consumed).
+    // A response to a challenge attaches the challenger (consumed from the stash);
+    // re-revealing after "Edit my lifts" keeps the rival you already had.
     const challengerEnc = takeChallenger();
-    const opp = challengerEnc ? decodeResult(new URLSearchParams(challengerEnc)) : null;
+    const fromStash = challengerEnc ? decodeResult(new URLSearchParams(challengerEnc)) : null;
+    const opp = fromStash ?? opponent;
     rememberOwn(input);
     setResult(r);
     setOpponent(opp);
-    trackEvent('result_generated', { ...resultEventProps(r), source: opp ? 'challenge_response' : 'self' });
+    trackEvent('result_generated', {
+      ...resultEventProps(r),
+      source: fromStash ? 'challenge_response' : opp ? 'challenge_edit' : 'self',
+    });
     // URL carries the result (+ head-to-head) so it's refresh-safe and shareable (§6.2).
     window.history.pushState({}, '', resultPathVs(r, opp));
     setPhase('result');
@@ -131,7 +142,6 @@ function QuizFlow() {
     setPhase('quiz');
     dispatch({ type: 'GOTO', step: 1 });
     pushQuizStep(1);
-    pushed.current = false;
     window.scrollTo(0, 0);
   };
 
@@ -140,8 +150,8 @@ function QuizFlow() {
     dispatch({ type: 'RESET' });
     setResult(null);
     setOpponent(null);
+    takeChallenger();
     window.history.pushState({ cal: 'quiz', step: 0 }, '', '/');
-    pushed.current = false;
     setPhase('quiz');
     window.scrollTo(0, 0);
   };
@@ -187,12 +197,30 @@ function QuizFlow() {
         <Progress step={state.step} total={STEP_COUNT} />
       </div>
 
-      {/* pb clears the sticky footer so the last lift card is never covered. */}
-      <main className="flex-1 pt-6 pb-28">
+      {/* pb clears the sticky footer so the last lift card is never covered.
+          Enter in a number field continues, like a form. */}
+      <main
+        className="flex-1 pt-6 pb-28"
+        onKeyDown={(e) => {
+          const t = e.target as HTMLInputElement;
+          if (e.key === 'Enter' && t.tagName === 'INPUT' && t.type === 'number') {
+            e.preventDefault();
+            t.blur();
+            onContinue();
+          }
+        }}
+      >
         <StepComp />
       </main>
 
       <div className="sticky bottom-0 -mx-5 border-t border-line bg-bg/95 px-5 pt-4 backdrop-blur pb-[max(1.25rem,env(safe-area-inset-bottom))]">
+        {!valid && (
+          <p className="mb-2.5 text-center text-[12px] text-textmut">
+            {state.step === 0
+              ? 'Pick sex, then enter bodyweight and age.'
+              : 'Enter a weight for at least one ranked lift.'}
+          </p>
+        )}
         <div className="flex gap-2.5">
           {state.step > 0 && <GhostButton onClick={onBack}>Back</GhostButton>}
           <PrimaryButton onClick={onContinue} disabled={!valid}>

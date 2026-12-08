@@ -164,14 +164,16 @@ export function bodyweightValid(raw: string, unit: Unit): boolean {
   const w = parseNum(raw);
   if (!Number.isFinite(w)) return false;
   const kg = toKg(w, unit);
-  return kg >= BW_MIN_KG && kg <= BW_MAX_KG;
+  // Tolerance so a boundary value survives a kg↔lb round trip (30 kg → 66.1 lb).
+  const eps = 0.1;
+  return kg >= BW_MIN_KG - eps && kg <= BW_MAX_KG + eps;
 }
 
 /** Human range for the bodyweight hint, in the user's unit. */
 export function bodyweightRange(unit: Unit): string {
   return unit === 'kg'
     ? `${BW_MIN_KG}–${BW_MAX_KG} kg`
-    : `${Math.round(fromKg(BW_MIN_KG, 'lb'))}–${Math.round(fromKg(BW_MAX_KG, 'lb'))} lb`;
+    : `${Math.ceil(fromKg(BW_MIN_KG, 'lb'))}–${Math.floor(fromKg(BW_MAX_KG, 'lb'))} lb`;
 }
 
 /** Is a weight value in range for a lift (catalog or custom)? */

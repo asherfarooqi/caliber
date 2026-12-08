@@ -138,6 +138,7 @@ export function BigNumberInput({
   invalid = false,
   onBlur,
   inputMode = 'decimal',
+  showUnit = true,
 }: {
   value: string;
   onChange: (v: string) => void;
@@ -148,6 +149,7 @@ export function BigNumberInput({
   invalid?: boolean;
   onBlur?: () => void;
   inputMode?: 'decimal' | 'numeric';
+  showUnit?: boolean;
 }) {
   return (
     <div
@@ -168,9 +170,9 @@ export function BigNumberInput({
         onBlur={onBlur}
         onWheel={(e) => (e.target as HTMLInputElement).blur()}
         onChange={(e) => onChange(e.target.value)}
-        className="font-display w-full min-w-0 bg-transparent py-4 text-4xl font-extrabold text-text outline-none placeholder:text-textmut/50"
+        className="font-display w-full min-w-0 bg-transparent py-4 text-4xl font-extrabold text-text outline-none placeholder:text-textmut/25"
       />
-      {unit && (
+      {unit && showUnit && (
         <span className="font-mono ml-2 shrink-0 text-lg font-bold uppercase text-textmut">
           {unit}
         </span>

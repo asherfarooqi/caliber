@@ -32,3 +32,12 @@ describe('head-to-head', () => {
     expect(c.lifts[0].winner).toBe('them');
   });
 });
+
+describe('head-to-head fairness', () => {
+  it('identical lifters tie even if one switched their comparison group', () => {
+    const me = buildResult(mk(100, 140));
+    const rival = buildResult({ ...mk(100, 140), population: 'general' }); // easier group, higher raw score
+    expect(rival.composite.strengthScore).toBeGreaterThan(me.composite.strengthScore);
+    expect(compareResults(me, rival).outcome).toBe('tie');
+  });
+});

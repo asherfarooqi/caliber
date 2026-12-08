@@ -86,7 +86,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
           <div className="mt-3">
             <CtaButton onClick={start}>Find my type →</CtaButton>
           </div>
-          <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · 2 quick screens</p>
+          <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · Two quick screens</p>
         </section>
 
         {/* ── Below the fold (kept short) ── */}
@@ -95,16 +95,12 @@ export function Landing({ onStart }: { onStart: () => void }) {
             <h2 className="font-mono text-[11px] uppercase tracking-[0.22em] text-textmut">
               The {TYPES.length} types
             </h2>
-            <ul className="mt-3 flex flex-col divide-y divide-line border-y border-line">
+            {/* Names only — the taglines are part of the reveal. */}
+            <ul className="mt-3 flex flex-wrap gap-x-5 gap-y-2.5">
               {TYPES.map((t) => (
-                <li key={t.id} className="flex items-baseline gap-3 py-2.5">
-                  <span aria-hidden className="w-4 shrink-0 text-center text-[13px]" style={{ color: t.color }}>
-                    {t.icon}
-                  </span>
-                  <span className="font-display shrink-0 text-[14px] font-extrabold tracking-tight" style={{ color: t.color }}>
-                    {t.name}
-                  </span>
-                  <span className="truncate text-[13px] text-text2">{t.tagline}</span>
+                <li key={t.id} className="font-display text-[15px] font-extrabold tracking-tight" style={{ color: t.color }}>
+                  <span aria-hidden className="mr-1.5 font-sans text-[12px]">{t.icon}</span>
+                  {t.name}
                 </li>
               ))}
             </ul>

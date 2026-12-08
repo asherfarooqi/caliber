@@ -9,6 +9,8 @@
 export interface NavState {
   cal?: 'quiz';
   step?: number;
+  /** The quiz step this entry was pushed from — lets in-app Back pop it. */
+  from?: number;
 }
 
 export function navState(): NavState {
@@ -24,6 +26,7 @@ function notify() {
 }
 
 export function goToLanding(): void {
+  takeChallenger(); // leaving the funnel abandons any pending challenge
   window.history.pushState({}, '', '/');
   notify();
   window.scrollTo(0, 0);
@@ -37,8 +40,8 @@ export function goToQuiz(step = 0): void {
 }
 
 /** Advance to a quiz step without leaving the quiz route (no popstate). */
-export function pushQuizStep(step: number): void {
-  window.history.pushState({ cal: 'quiz', step } satisfies NavState, '', '/');
+export function pushQuizStep(step: number, from?: number): void {
+  window.history.pushState({ cal: 'quiz', step, from } satisfies NavState, '', '/');
 }
 
 /**
