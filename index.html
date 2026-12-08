@@ -3,8 +3,8 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0E0F12" />
-    <title>CALIBER — What kind of lifter are you?</title>
+    <meta name="theme-color" content="#09090A" />
+    <title>Caliber | What kind of lifter are you?</title>
     <meta
       name="description"
       content="Enter a few lifts. Get your lifter type, how you rank for your age and bodyweight, and a card worth posting. Free, no signup."
@@ -14,12 +14,12 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="CALIBER" />
     <meta property="og:url" content="https://caliberlifts.app" />
-    <meta property="og:title" content="CALIBER — What kind of lifter are you?" />
+    <meta property="og:title" content="Caliber | What kind of lifter are you?" />
     <meta
       property="og:description"
       content="Enter your lifts. Get your type, your rank, and the card to prove it."
     />
-    <meta name="twitter:title" content="CALIBER — What kind of lifter are you?" />
+    <meta name="twitter:title" content="Caliber | What kind of lifter are you?" />
     <meta
       name="twitter:description"
       content="Enter your lifts. Get your type, your rank, and the card to prove it."
@@ -30,26 +30,9 @@
     <meta name="twitter:image" content="https://caliberlifts.app/og/default.jpg" />
     <meta name="twitter:card" content="summary_large_image" />
 
-    <!-- Fonts: loaded non-render-blocking (preload as style → swap to stylesheet)
-         so the landing paints immediately; display=swap shows fallback text first.
-         crossorigin stays on the resolved stylesheet so PNG font embedding is
-         deterministic. Archivo is width 125 (Expanded) for the display weights. -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="preload"
-      as="style"
-      crossorigin="anonymous"
-      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400;125,500;125,700;125,800;125,900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'"
-    />
-    <noscript>
-      <link
-        rel="stylesheet"
-        crossorigin="anonymous"
-        href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@125,400;125,500;125,700;125,800;125,900&family=Space+Grotesk:wght@400;500;700&family=Space+Mono:wght@400;700&display=swap"
-      />
-    </noscript>
+    <!-- Fonts are self-hosted (fontsource, bundled by Vite): no third-party
+         request, no layout swap from a late Google Fonts stylesheet. -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   </head>
   <body>
     <div id="root"></div>

@@ -35,9 +35,9 @@ export function Profile() {
 
   return (
     <StepShell
-      kicker="1 of 2 · You"
-      title="The basics"
-      subtitle="Strength is ranked relative to bodyweight, sex and age — so a 60 kg lifter and a 110 kg lifter are judged fairly."
+      kicker="Step 1 of 2"
+      title="About you"
+      subtitle="Strength is ranked relative to sex, bodyweight and age, so a 60 kg lifter and a 110 kg lifter are judged fairly."
     >
       <div className="flex flex-col gap-5">
         <div>
@@ -64,7 +64,7 @@ export function Profile() {
               onChange={(v) => dispatch({ type: 'SET_BODYWEIGHT', bodyweight: v })}
             />
           </div>
-          <div className="w-[116px] [&_button]:min-h-[74px]">
+          <div className="w-[120px] [&_button]:min-h-[74px]">
             <Segmented
               ariaLabel="Weight units"
               options={UNIT_OPTIONS}
@@ -75,7 +75,7 @@ export function Profile() {
           </div>
         </div>
         {bwBad && (
-          <p role="alert" className="-mt-3 text-sm text-accent">
+          <p role="alert" className="-mt-3 text-sm text-signal">
             Enter a bodyweight between {bodyweightRange(state.unit)}.
           </p>
         )}
@@ -93,7 +93,7 @@ export function Profile() {
             onChange={(v) => dispatch({ type: 'SET_AGE', age: v })}
           />
           {ageBad ? (
-            <p role="alert" className="mt-2 text-sm text-accent">
+            <p role="alert" className="mt-2 text-sm text-signal">
               Enter an age between {AGE_MIN} and {AGE_MAX}.
             </p>
           ) : (
@@ -109,7 +109,7 @@ export function Profile() {
 
 function Label({ children, id }: { children: string; id?: string }) {
   return (
-    <p id={id} className="font-mono mb-2 text-xs uppercase tracking-wide text-textmut">
+    <p id={id} className="eyebrow mb-2">
       {children}
     </p>
   );

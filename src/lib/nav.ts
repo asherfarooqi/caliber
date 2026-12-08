@@ -3,8 +3,8 @@
  * listens for popstate, so the browser's own Back/Forward buttons move through
  * landing → profile → lifts → result without leaving the site or losing input.
  *
- * Quiz screens live on "/" with `history.state = { cal: 'quiz', step }` (Vercel
- * has no SPA fallback for arbitrary paths, and history.state survives reloads).
+ * Quiz screens live on "/test" with `history.state = { cal: 'quiz', step }`
+ * (history.state survives reloads, so a refresh keeps the step).
  */
 export interface NavState {
   cal?: 'quiz';
@@ -12,6 +12,8 @@ export interface NavState {
   /** The quiz step this entry was pushed from — lets in-app Back pop it. */
   from?: number;
 }
+
+export const QUIZ_PATH = '/test';
 
 export function navState(): NavState {
   try {
@@ -34,14 +36,14 @@ export function goToLanding(): void {
 
 /** Enter (or re-enter) the quiz at a step; adds a history entry. */
 export function goToQuiz(step = 0): void {
-  window.history.pushState({ cal: 'quiz', step } satisfies NavState, '', '/');
+  window.history.pushState({ cal: 'quiz', step } satisfies NavState, '', QUIZ_PATH);
   notify();
   window.scrollTo(0, 0);
 }
 
 /** Advance to a quiz step without leaving the quiz route (no popstate). */
 export function pushQuizStep(step: number, from?: number): void {
-  window.history.pushState({ cal: 'quiz', step, from } satisfies NavState, '', '/');
+  window.history.pushState({ cal: 'quiz', step, from } satisfies NavState, '', QUIZ_PATH);
 }
 
 /**

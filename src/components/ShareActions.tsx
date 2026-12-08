@@ -16,7 +16,7 @@ async function nodeToBlob(node: HTMLElement, pixelRatio: number): Promise<Blob> 
   // Fonts must be loaded or the PNG falls back to system fonts (§6.1).
   await document.fonts.ready;
   // No cacheBust: it appends ?t=… to font URLs and re-downloads every webfont.
-  const blob = await toBlob(node, { pixelRatio, backgroundColor: '#0E0F12' });
+  const blob = await toBlob(node, { pixelRatio, backgroundColor: '#09090A' });
   if (!blob) throw new Error('empty export');
   return blob;
 }
@@ -47,16 +47,16 @@ function challengeText(result: IronRankResult): string {
   const arch = result.archetype ? ARCHETYPES[result.archetype.id].name : null;
   const top = cap(topPercent(result.composite.overallPct));
   return arch
-    ? `I'm ${withArticle(arch)} — ${top} on Caliber. Think you can beat me?`
+    ? `I'm ${withArticle(arch)}, ${top} on Caliber. Think you can beat me?`
     : `${top} on Caliber. Think you can beat me?`;
 }
 
 /** The message that goes back to the person who challenged you. */
 function verdictText(you: IronRankResult, them: IronRankResult): string {
   const c = compareResults(you, them);
-  if (c.outcome === 'win') return `Took your Caliber challenge. ${c.youScore} vs your ${c.themScore} — I win.`;
-  if (c.outcome === 'lose') return `Took your Caliber challenge. ${c.youScore} vs your ${c.themScore} — you got me. For now.`;
-  return `Took your Caliber challenge. ${c.youScore} vs ${c.themScore} — dead even.`;
+  if (c.outcome === 'win') return `Took your Caliber challenge. ${c.youScore} vs your ${c.themScore}. I win.`;
+  if (c.outcome === 'lose') return `Took your Caliber challenge. ${c.youScore} vs your ${c.themScore}. You got me. For now.`;
+  return `Took your Caliber challenge. ${c.youScore} vs ${c.themScore}. Dead even.`;
 }
 
 /**
@@ -142,9 +142,9 @@ export function ShareActions({
     try {
       await navigator.clipboard.writeText(`${text} ${url}`);
       trackEvent('share_completed', { ...shareEventProps(result), via: event, method: 'clipboard', share_id: sid });
-      flash('Link copied — paste it in your group chat');
+      flash('Link copied. Paste it in your group chat.');
     } catch {
-      flash('Couldn’t copy — long-press the address bar to share');
+      flash('Couldn’t copy. Long-press the address bar to share.');
     }
   };
 
@@ -175,26 +175,26 @@ export function ShareActions({
       }
       download(blob, name);
       trackEvent('share_completed', { ...shareEventProps(result), via: kind, method: 'download' });
-      flash(kind === 'story' ? 'Story saved — post it from your photos' : 'Image saved');
+      flash(kind === 'story' ? 'Story saved. Post it from your photos.' : 'Image saved');
     } catch {
       trackEvent('export_failed', { kind });
-      flash('Export failed — screenshot the card instead');
+      flash('Export failed. Screenshot the card instead.');
     } finally {
       setBusy(null);
     }
   };
 
   const secondary =
-    'flex items-center justify-center gap-1.5 rounded-xl border border-line bg-raised px-3 py-3 text-[14px] font-bold text-text transition-colors hover:border-textmut disabled:opacity-50';
+    'flex h-12 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-[15px] font-semibold text-text transition-colors hover:border-textmut disabled:opacity-50';
 
   return (
     <div className="w-full">
       <button
         onClick={opponent ? sendVerdict : challenge}
-        className="flex w-full items-center justify-center rounded-xl bg-accent px-5 text-base font-bold text-[#0E0F12] transition-colors hover:bg-[#ff8a45]"
-        style={{ minHeight: 52 }}
+        className="btn-gold flex w-full items-center justify-center rounded-full px-5 text-[16px] font-semibold"
+        style={{ minHeight: 56 }}
       >
-        {opponent ? 'Send them the verdict →' : 'Challenge a friend →'}
+        {opponent ? 'Send them the verdict' : 'Challenge a friend'}
       </button>
 
       <div className="mt-2 grid grid-cols-2 gap-2">
@@ -209,14 +209,14 @@ export function ShareActions({
       {opponent && (
         <button
           onClick={challenge}
-          className="font-mono mt-3 w-full text-center text-[13px] text-text2 underline-offset-4 hover:text-text hover:underline"
+          className="mt-3 w-full text-center text-[14px] font-semibold text-text2 underline-offset-4 hover:text-text hover:underline"
         >
           Challenge someone else
         </button>
       )}
 
       <div className="h-5 pt-1.5 text-center" aria-live="polite">
-        {toast && <span className="font-mono text-xs text-accent">{toast}</span>}
+        {toast && <span className="text-[13px] font-semibold text-text">{toast}</span>}
       </div>
 
       {/* Off-screen 1080×1920 node used only for the story export. */}

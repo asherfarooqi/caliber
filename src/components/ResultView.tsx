@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef } from 'react';
-import { rankUpSentence, type IronRankResult } from '../lib/result';
-import { ARCHETYPES } from '../data/archetypes';
+import { type IronRankResult } from '../lib/result';
+import { ARCHETYPES, typeSlug, withArticle } from '../data/archetypes';
 import { POP_LABEL, type Population } from '../data/standards';
 import { trackEvent } from '../lib/analytics';
 import { shareEventProps } from '../lib/analytics-result';
@@ -8,6 +8,10 @@ import { ResultCard, CARD_WIDTH } from './ResultCard';
 import { HeadToHead } from './HeadToHead';
 import { ShareActions } from './ShareActions';
 import { FitWidth } from './FitWidth';
+import { RoadToType, ClubsPanel } from './Progression';
+import { Link } from './Link';
+import { TypeMark } from './brand';
+import { primaryCls } from './ui';
 
 const POP_OPTIONS: { value: Population; label: string }[] = [
   { value: 'general', label: 'Everyone' },
@@ -42,7 +46,6 @@ export function ResultView({
   const h2hRef = useRef<HTMLDivElement>(null);
   const heroRef = opponent ? h2hRef : cardRef;
   const arch = result.archetype ? ARCHETYPES[result.archetype.id] : null;
-  const rankUp = rankUpSentence(result);
   // Resolves once the reveal animation has finished, so exports never capture
   // a half-rolled name or a mid-count score. Head-to-heads don't animate.
   const settledRef = useSettledGate(result, !opponent && animate);
@@ -78,7 +81,7 @@ export function ResultView({
   };
 
   return (
-    <div className="flex w-full flex-col items-center gap-5">
+    <div className="flex w-full flex-col items-center gap-6">
       <FitWidth width={CARD_WIDTH}>
         {opponent ? (
           <HeadToHead
@@ -92,14 +95,25 @@ export function ResultView({
         )}
       </FitWidth>
 
-      {/* Comparison group — a toggle here instead of a whole quiz screen. */}
+      {viewer ? (
+        <div className="w-full">
+          <button onClick={viewer.onFindMine} className={primaryCls} style={{ minHeight: 56 }}>
+            Get my type and compare
+          </button>
+          <p className="mt-2 text-center text-[13px] text-textmut">Free. No signup. Two quick screens.</p>
+        </div>
+      ) : (
+        <ShareActions result={result} cardRef={heroRef} opponent={opponent} ready={settledRef.current.promise} />
+      )}
+
+      {/* Comparison group: a toggle here instead of a whole quiz screen. */}
       {!opponent && onPopulationChange && (
         <div className="w-full">
           <div className="flex items-baseline justify-between">
-            <p className="font-mono text-[11px] uppercase tracking-wide text-textmut">Ranked against</p>
-            <p className="text-[12px] text-textmut">{POP_LABEL[result.input.population]}</p>
+            <p className="eyebrow">Ranked against</p>
+            <p className="text-[13px] text-textmut">{POP_LABEL[result.input.population]}</p>
           </div>
-          <div role="radiogroup" aria-label="Compare me against" className="mt-2 grid grid-cols-3 gap-1.5 rounded-xl border border-line bg-surface p-1">
+          <div role="radiogroup" aria-label="Compare me against" className="mt-2 grid grid-cols-3 gap-1 rounded-full border border-line bg-surface p-1">
             {POP_OPTIONS.map((o) => {
               const on = o.value === result.input.population;
               return (
@@ -109,8 +123,8 @@ export function ResultView({
                   aria-checked={on}
                   onClick={() => setPop(o.value)}
                   className={
-                    'rounded-lg py-2 text-[13px] font-semibold transition-colors ' +
-                    (on ? 'bg-raised text-text' : 'text-textmut hover:text-text')
+                    'rounded-full py-2 text-[14px] font-semibold transition-colors ' +
+                    (on ? 'bg-accent text-ink' : 'text-textmut hover:text-text')
                   }
                 >
                   {o.label}
@@ -121,97 +135,71 @@ export function ResultView({
         </div>
       )}
 
-      {viewer ? (
-        <div className="w-full">
-          <button
-            onClick={viewer.onFindMine}
-            className="font-display flex w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-black tracking-tight text-[#0E0F12] transition-colors hover:bg-[#ff8a45]"
-            style={{ minHeight: 56 }}
+      {!(viewer && opponent) && arch && (
+        <section className="flex w-full flex-col gap-4 pt-2" aria-labelledby="meaning-h">
+          <h2 id="meaning-h" className="eyebrow">
+            {viewer ? arch.name : `Why you're ${withArticle(arch.name)}`}
+          </h2>
+          <p className="-mt-1 text-[16px] leading-relaxed text-text2">{arch.description}</p>
+          <dl className="grid grid-cols-2 gap-x-5 gap-y-1.5 border-y border-line py-4">
+            <dt className="eyebrow">Flex</dt>
+            <dt className="eyebrow">Flaw</dt>
+            <dd className="text-[14px] font-semibold leading-snug text-text">{arch.flex}</dd>
+            <dd className="text-[14px] font-semibold leading-snug text-text">{arch.flaw}</dd>
+          </dl>
+          <Link
+            to={`/types/${typeSlug(arch.rival)}`}
+            className="flex items-center gap-3 rounded-2xl border border-line bg-surface p-4 transition-colors hover:border-textmut"
           >
-            Find my type → compare
-          </button>
-          <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · Two quick screens</p>
-        </div>
-      ) : (
-        <ShareActions result={result} cardRef={heroRef} opponent={opponent} ready={settledRef.current.promise} />
-      )}
-
-      {!(viewer && opponent) && (rankUp || arch) && (
-        <section className="flex w-full flex-col gap-3" aria-label="What your result means">
-          {arch && (
-            <>
-              <p className="text-[15px] leading-relaxed text-text2">{arch.description}</p>
-              <dl className="grid grid-cols-2 gap-x-4 gap-y-1 border-y border-line py-3">
-                <dt className="font-mono text-[10px] uppercase tracking-wide" style={{ color: arch.color }}>
-                  Flex
-                </dt>
-                <dt className="font-mono text-[10px] uppercase tracking-wide text-textmut">Flaw</dt>
-                <dd className="text-[13px] leading-snug text-text">{arch.flex}</dd>
-                <dd className="text-[13px] leading-snug text-text2">{arch.flaw}</dd>
-              </dl>
-              <p className="text-[13px] text-text2">
-                Natural rival:{' '}
-                <span className="font-semibold" style={{ color: ARCHETYPES[arch.rival].color }}>
-                  {ARCHETYPES[arch.rival].name}
-                </span>
-                {viewer ? '.' : ' — challenge one.'}
-              </p>
-            </>
-          )}
-          {rankUp && !viewer && (
-            <p className="text-[13px] leading-snug text-text2">
-              <span className="font-bold text-accent">Next rank-up · </span>
-              {rankUp}
-            </p>
-          )}
+            <TypeMark signature={ARCHETYPES[arch.rival].signature} color={ARCHETYPES[arch.rival].light} size={24} />
+            <span className="min-w-0 flex-1 text-[14px] text-text2">
+              Natural rival
+              <span className="font-display block text-[19px] font-semibold leading-none text-text">{ARCHETYPES[arch.rival].name}</span>
+            </span>
+            <span className="text-[13px] font-semibold text-textmut">{viewer ? 'About' : 'Find one'}</span>
+          </Link>
         </section>
       )}
 
-      <details className="w-full rounded-xl border border-line bg-surface px-4 py-3">
-        <summary className="cursor-pointer text-sm font-semibold text-text2 marker:text-accent">
-          How is this calculated?
-        </summary>
-        <div className="mt-2 flex flex-col gap-2 text-[13px] leading-relaxed text-text2">
+      {!viewer && !opponent && <RoadToType result={result} source="result" />}
+      {!viewer && !opponent && <ClubsPanel result={result} />}
+
+      <details className="w-full rounded-2xl border border-line bg-surface px-4 py-3">
+        <summary className="cursor-pointer text-[15px] font-semibold text-text2">How is this calculated?</summary>
+        <div className="mt-2 flex flex-col gap-2 text-[14px] leading-relaxed text-text2">
           <p>
-            Each set becomes an estimated one-rep max (Epley formula), divided by your bodyweight,
-            then age-adjusted toward peak-age strength. That ratio is placed on published
-            bodyweight strength standards for your sex to get a percentile per lift.
+            Each set becomes an estimated one-rep max (Epley formula), divided by your bodyweight, then age-adjusted
+            toward peak-age strength. That ratio is placed on published bodyweight strength standards for your sex to
+            get a percentile per lift.
           </p>
           <p>
-            Your headline percentile is the average across your ranked lifts; the Strength Score
-            is that percentile × 10 (0–1000). Tiers: Novice from the 20th percentile, Intermediate
-            50th, Advanced 80th, Elite 95th, World Class 99th.
+            Your headline percentile is the average across your ranked lifts; the Strength Score is that percentile
+            × 10 (0–1000). Tiers: Novice from the 20th percentile, Intermediate 50th, Advanced 80th, Elite 95th, World
+            Class 99th.
           </p>
           <p>
-            Your type comes from compound lifts only: how your upper-body lifts compare with your
-            lower-body lifts, and whether one lift stands far above the rest.
+            Your type comes from compound lifts only: how your upper-body lifts compare with your lower-body lifts,
+            and whether one lift stands far above the rest. <Link to="/types" className="font-semibold text-text underline-offset-4 hover:underline">See all ten</Link>.
           </p>
         </div>
       </details>
 
       <div className="flex w-full items-center justify-center gap-6 pt-1">
         {viewer && (
-          <button
-            onClick={viewer.onFindMine}
-            className="text-[15px] text-text2 underline-offset-4 transition-colors hover:text-text hover:underline"
-          >
-            Find my own type
+          <button onClick={viewer.onFindMine} className="text-[15px] font-semibold text-text2 underline-offset-4 hover:text-text hover:underline">
+            Get my own type
           </button>
         )}
         {onEdit && (
-          <button
-            onClick={onEdit}
-            className="text-[15px] text-text2 underline-offset-4 transition-colors hover:text-text hover:underline"
-          >
-            ✎ Edit my lifts
+          <button onClick={onEdit} className="text-[15px] font-semibold text-text2 underline-offset-4 hover:text-text hover:underline">
+            Edit my lifts
           </button>
         )}
-        {!viewer && <button
-          onClick={rankAgain}
-          className="text-[15px] text-textmut underline-offset-4 transition-colors hover:text-text hover:underline"
-        >
-          ↺ Start over
-        </button>}
+        {!viewer && (
+          <button onClick={rankAgain} className="text-[15px] text-textmut underline-offset-4 hover:text-text hover:underline">
+            Start over
+          </button>
+        )}
       </div>
     </div>
   );

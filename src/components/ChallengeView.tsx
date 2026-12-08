@@ -6,6 +6,7 @@ import { trackEvent } from '../lib/analytics';
 import { shareEventProps } from '../lib/analytics-result';
 import { ResultCard, CARD_WIDTH } from './ResultCard';
 import { FitWidth } from './FitWidth';
+import { primaryCls } from './ui';
 
 /**
  * What a friend sees when they open a "Challenge a friend" link. The challenger's
@@ -42,26 +43,20 @@ export function ChallengeView({
 
   return (
     <div className="flex w-full flex-col items-center">
-      <p className="font-mono mt-2 text-xs font-bold uppercase tracking-[0.25em] text-accent">
-        {dared ? '⚔ You’ve been challenged' : 'Someone shared their Caliber'}
-      </p>
-      <h1 className="font-display mt-2 text-center text-[2rem] font-black leading-[1.02] tracking-tight text-text">
+      <p className="eyebrow mt-2">{dared ? 'You’ve been challenged' : 'Someone shared their Caliber'}</p>
+      <h1 className="font-display mt-2 text-center text-[32px] font-semibold leading-[0.98] text-text">
         {dared
           ? `${arch ? withArticle(arch.name, true) : 'They'} says beat this.`
           : `They’re ${arch ? withArticle(arch.name) : top}. What are you?`}
       </h1>
       <p className="mt-2 text-center text-[15px] text-text2">
-        Score <span className="font-bold text-text">{score}</span> · {top}. Enter your lifts and
-        see who comes out on top.
+        Score <span className="tnum font-semibold text-text">{score}</span> · {top}. Enter your lifts
+        and see who comes out on top.
       </p>
 
       <div className="mt-5 w-full">
-        <button
-          onClick={take}
-          className="font-display flex w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-black tracking-tight text-[#0E0F12] transition-colors hover:bg-[#ff8a45]"
-          style={{ minHeight: 56 }}
-        >
-          {dared ? 'Take the test → beat this' : 'Find my type → compare'}
+        <button onClick={take} className={primaryCls} style={{ minHeight: 56 }}>
+          {dared ? 'Take the test and beat this' : 'Find my type and compare'}
         </button>
         <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · Two quick screens</p>
       </div>
@@ -73,12 +68,8 @@ export function ChallengeView({
       </div>
 
       <div className="mt-6 w-full">
-        <button
-          onClick={take}
-          className="font-display flex w-full items-center justify-center rounded-xl bg-accent px-5 text-[17px] font-black tracking-tight text-[#0E0F12] transition-colors hover:bg-[#ff8a45]"
-          style={{ minHeight: 56 }}
-        >
-          {dared ? 'Take the test → beat this' : 'Find my type → compare'}
+        <button onClick={take} className={primaryCls} style={{ minHeight: 56 }}>
+          {dared ? 'Take the test and beat this' : 'Find my type and compare'}
         </button>
         <p className="mt-2 text-center text-[13px] text-text2">Free · No signup · Two quick screens</p>
       </div>
