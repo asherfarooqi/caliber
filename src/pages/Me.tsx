@@ -3,7 +3,7 @@ import { SiteShell } from '../components/SiteShell';
 import { ResultCard, CARD_WIDTH } from '../components/ResultCard';
 import { FitWidth } from '../components/FitWidth';
 import { Link } from '../components/Link';
-import { ON_COLOR, TypeMark, typeBlock } from '../components/brand';
+import { TypeMark, typeBlock } from '../components/brand';
 import { RoadToType, ClubsPanel } from '../components/Progression';
 import { WrappedBand } from '../components/WrappedBand';
 import { clearLastWrapped } from '../lib/season';
@@ -49,7 +49,7 @@ export function Me({ onStart }: { onStart: () => void }) {
       <SiteShell tab="me">
         <section className="pt-12 text-left">
           <p className="eyebrow">My card</p>
-          <h1 className="font-display mt-3 text-[46px] font-semibold leading-[0.98] text-text">No card yet</h1>
+          <h1 className="font-display mt-3 text-[56px] font-semibold leading-[0.98] text-text">No card yet</h1>
           <p className="mt-4 text-[17px] leading-relaxed text-text2">
             {ACCOUNTS_ENABLED
               ? 'Get your type and it shows up here, with the road to your next one. No account needed. Already have one? Sign in below.'
@@ -79,7 +79,7 @@ export function Me({ onStart }: { onStart: () => void }) {
     <SiteShell tab="me">
       <section className="pt-8">
         <p className="eyebrow">My card · {dateFmt(latest.t)}</p>
-        <h1 className="font-display mt-2 text-[37px] font-semibold leading-[0.98] text-text">
+        <h1 className="font-display mt-2 text-[45px] font-semibold leading-[0.98] text-text">
           {arch ? arch.name : topLabel(r.composite.overallPct)}
         </h1>
       </section>
@@ -101,10 +101,10 @@ export function Me({ onStart }: { onStart: () => void }) {
 
       {goal && (
         <section className="mt-6 flex items-start gap-3 rounded-3xl p-5" style={typeBlock(ARCHETYPES[goal.target].color, ARCHETYPES[goal.target].deep)}>
-          <TypeMark signature={ARCHETYPES[goal.target].signature} size={26} color={ON_COLOR} style={{ marginTop: 2, flexShrink: 0, opacity: 0.92 }} />
+          <TypeMark signature={ARCHETYPES[goal.target].signature} size={26} color="currentColor" style={{ marginTop: 2, flexShrink: 0, opacity: 0.92 }} />
           <div className="min-w-0 flex-1">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.1em] opacity-70">My goal</p>
-            <p className="font-display mt-1 text-[22px] font-semibold leading-none">Road to {ARCHETYPES[goal.target].name}</p>
+            <p className="font-mono text-[11px] font-medium uppercase tracking-[0.1em] opacity-70">My goal</p>
+            <p className="font-display mt-1 text-[27px] font-semibold leading-none">Road to {ARCHETYPES[goal.target].name}</p>
             <p className="mt-1.5 text-[14px] opacity-85">
               {LIFT_BY_ID[goal.lift].name}: {goal.newWeight} {goal.unit} for {goal.reps} rep{goal.reps > 1 ? 's' : ''}. Set {dateFmt(goal.t)}.
             </p>
@@ -130,7 +130,7 @@ export function Me({ onStart }: { onStart: () => void }) {
       </div>
 
       <section className="mt-10" aria-labelledby="history-h">
-        <h2 id="history-h" className="font-display text-[26px] font-semibold leading-none text-text">
+        <h2 id="history-h" className="font-display text-[32px] font-semibold leading-none text-text">
           History
         </h2>
         <p className="mt-2 text-[14px] text-textmut">{signedIn ? 'Synced to your account.' : 'Saved on this device only.'}</p>
@@ -150,7 +150,7 @@ export function Me({ onStart }: { onStart: () => void }) {
                     </span>
                   </span>
                   <span className="tnum text-right">
-                    <span className="font-display block text-[19px] font-semibold leading-none text-text">{h.result.composite.strengthScore}</span>
+                    <span className="font-display block text-[23px] font-semibold leading-none text-text">{h.result.composite.strengthScore}</span>
                     {delta !== null && delta !== 0 && (
                       <span className={'block text-[12px] font-semibold ' + (delta > 0 ? 'text-text2' : 'text-textmut')}>
                         {delta > 0 ? '+' : ''}

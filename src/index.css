@@ -1,68 +1,95 @@
 @import 'tailwindcss';
 
-@import '@fontsource-variable/funnel-display';
-@import '@fontsource-variable/hanken-grotesk';
+@import '@fontsource-variable/archivo/wdth.css';
+@import '@fontsource/ibm-plex-mono/400.css';
+@import '@fontsource/ibm-plex-mono/500.css';
+@import '@fontsource/ibm-plex-mono/600.css';
 
 /* ------------------------------------------------------------------ *
- * CALIBER design tokens: "black card". Warm black, bone type, one
- * champagne-gold accent for the main action, stamps and the wordmark
- * dot. Colour otherwise belongs to the lifter types (deep jewel tones),
- * and only on their own card, page or mark.
- * Contrast-checked: no readable text below --color-textmut (~5:1).
+ * CALIBER design tokens: "meet day".
+ * Matte black and chalk. Colour comes from competition bumper plates
+ * (IWF red 25 / blue 20 / yellow 15 / green 10 / white 5) and other gym
+ * kit, flat, never gradients, and belongs to the lifter types.
+ * Type: Archivo condensed, uppercase, for display and numbers (the
+ * scoreboard); Archivo normal width for reading; IBM Plex Mono for data
+ * and labels (the meet sheet). Corners 2-6px. No glow, no gradients.
  * ------------------------------------------------------------------ */
 @theme {
-  --color-bg: #09090a; /* black card */
-  --color-surface: #121211; /* panels */
-  --color-raised: #1a1918; /* inputs */
-  --color-line: #262421; /* rules + borders */
-  --color-text: #eeeae3; /* bone, ~16:1 on bg */
-  --color-text2: #b9b4ab; /* body, ~9.5:1 */
-  --color-textmut: #8a857c; /* captions only, ~5.3:1 */
-  --color-accent: #eeeae3; /* selected states: bone with ink text */
-  --color-accent-dim: #d6d1c7;
-  --color-gold: #c8a96a; /* the one accent: main action, stamps, wordmark dot */
-  --color-gold-hi: #e3cb95;
-  --color-ink: #141210; /* text on bone or gold */
-  --color-signal: #e5533d; /* errors only */
+  --color-bg: #0c0c0c; /* platform black */
+  --color-surface: #141414; /* panels */
+  --color-raised: #1b1b1b; /* inputs */
+  --color-line: #272727; /* rules + borders */
+  --color-text: #f2f1ed; /* chalk, ~17:1 on bg */
+  --color-text2: #b0afaa; /* body, ~9:1 */
+  --color-textmut: #85847e; /* captions only, ~5.2:1 */
+  --color-accent: #f2f1ed; /* selected states: chalk with ink text */
+  --color-accent-dim: #d9d8d3;
+  /* "gold" now means the primary action colour: chalk. Kept as a token
+     name so components stay stable. */
+  --color-gold: #f2f1ed;
+  --color-gold-hi: #ffffff;
+  --color-ink: #0c0c0c; /* text on chalk or light plates */
+  --color-signal: #d7262e; /* errors: plate red */
 
-  --font-display: 'Funnel Display Variable', system-ui, sans-serif;
-  --font-ui: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --font-mono: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --color-plate-red: #d7262e;
+  --color-plate-blue: #1d4fc4;
+  --color-plate-yellow: #f0c02f;
+  --color-plate-green: #1e8a4c;
+  --color-plate-white: #e9e8e3;
 
-  --radius-card: 22px;
+  --font-display: 'Archivo Variable', system-ui, sans-serif;
+  --font-ui: 'Archivo Variable', system-ui, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+
+  --radius-xs: 2px;
+  --radius-sm: 3px;
+  --radius-md: 4px;
+  --radius-lg: 4px;
+  --radius-xl: 5px;
+  --radius-2xl: 6px;
+  --radius-3xl: 6px;
+  --radius-card: 6px;
 }
 
-/* Display type: wide, tight, sentence case. Never letter-spaced out. */
+/* Display type: condensed, heavy, uppercase. The scoreboard. */
 .font-display {
-  letter-spacing: -0.04em;
+  font-stretch: 62%;
+  font-weight: 850 !important;
+  text-transform: uppercase;
+  letter-spacing: -0.005em !important;
+  line-height: 0.9 !important;
   font-feature-settings: 'tnum' 1;
 }
-/* Labels and data: the UI face with tabular figures (no monospace costume). */
+/* Labels and data: the meet sheet. */
 .font-mono {
   font-variant-numeric: tabular-nums;
 }
 .tnum {
   font-variant-numeric: tabular-nums;
 }
-/* The one small-caps label style, used sparingly. */
+/* The one label style: mono, small, uppercase. */
 .eyebrow {
-  font-family: var(--font-ui);
-  font-size: 12px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
   font-weight: 500;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--color-textmut);
 }
 
-/* The main action: a champagne pill with a soft top highlight. */
+/* The main action: a flat chalk slab, condensed caps. */
 .btn-gold {
-  background: linear-gradient(180deg, var(--color-gold-hi), #b8955a);
+  background: var(--color-text);
   color: var(--color-ink);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 8px 24px -12px rgba(200, 169, 106, 0.55);
-  transition: filter 150ms ease, transform 150ms ease;
+  font-stretch: 80%;
+  font-weight: 750 !important;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+  border-radius: 4px !important;
+  transition: background 120ms ease, transform 120ms ease;
 }
 .btn-gold:hover {
-  filter: brightness(1.06);
+  background: #ffffff;
 }
 .btn-gold:active {
   transform: translateY(1px);
@@ -70,13 +97,11 @@
 .btn-gold:disabled {
   background: var(--color-raised);
   color: var(--color-textmut);
-  box-shadow: none;
-  filter: none;
 }
 
-/* A panel with a hairline metal edge (cards, key sections). */
+/* A panel edge: a plain hairline. */
 .metal {
-  background: linear-gradient(160deg, #34312c, #161514 45%, #2a2723);
+  background: #2a2a2a;
   padding: 1px;
 }
 

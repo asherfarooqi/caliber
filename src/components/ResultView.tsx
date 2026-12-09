@@ -116,7 +116,7 @@ export function ResultView({
             <p className="eyebrow">Ranked against</p>
             <p className="text-[13px] text-textmut">{POP_LABEL[result.input.population]}</p>
           </div>
-          <div role="radiogroup" aria-label="Compare me against" className="mt-2 grid grid-cols-3 gap-1 rounded-full border border-line bg-surface p-1">
+          <div role="radiogroup" aria-label="Compare me against" className="mt-2 grid grid-cols-3 gap-1 rounded-sm border border-line bg-surface p-1">
             {POP_OPTIONS.map((o) => {
               const on = o.value === result.input.population;
               return (
@@ -126,7 +126,7 @@ export function ResultView({
                   aria-checked={on}
                   onClick={() => setPop(o.value)}
                   className={
-                    'rounded-full py-2 text-[14px] font-semibold transition-colors ' +
+                    'rounded-sm py-2 text-[14px] font-semibold transition-colors ' +
                     (on ? 'bg-accent text-ink' : 'text-textmut hover:text-text')
                   }
                 >
@@ -160,7 +160,7 @@ export function ResultView({
             <TypeMark signature={ARCHETYPES[arch.rival].signature} color={ARCHETYPES[arch.rival].light} size={24} />
             <span className="min-w-0 flex-1 text-[14px] text-text2">
               Natural rival
-              <span className="font-display block text-[19px] font-semibold leading-none text-text">{ARCHETYPES[arch.rival].name}</span>
+              <span className="font-display block text-[23px] font-semibold leading-none text-text">{ARCHETYPES[arch.rival].name}</span>
             </span>
             <span className="text-[13px] font-semibold text-textmut">{viewer ? 'About' : 'Find one'}</span>
           </Link>

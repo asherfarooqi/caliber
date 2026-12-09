@@ -5,7 +5,7 @@ import { ARCHETYPES } from '../data/archetypes';
 import { repopulate, topLabel, type IronRankResult } from '../lib/result';
 import { compareResults } from '../lib/compare';
 import { CARD_WIDTH } from './CardFace';
-import { ON_COLOR, TypeMark, Wordmark, typeBlock } from './brand';
+import { TypeMark, Wordmark, typeBlock } from './brand';
 
 interface Side {
   label: string;
@@ -43,18 +43,18 @@ function Block({ s, lead }: { s: Side; lead: boolean }) {
   return (
     <div className="flex min-w-0 flex-1 flex-col">
       <div className="mb-1.5 flex items-center justify-between px-0.5">
-        <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-text2">{s.label}</span>
+        <span className="font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-text2">{s.label}</span>
         {lead && (
-          <span className="rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.07em]" style={{ color: 'var(--color-gold)', border: '1px solid rgba(200,169,106,0.5)' }}>
+          <span className="font-mono rounded-sm px-2 py-0.5 text-[10px] font-medium uppercase tracking-[0.07em]" style={{ color: 'var(--color-text)', border: '1px solid #3a3a3a' }}>
             Ahead
           </span>
         )}
       </div>
       <div
         className="flex flex-1 flex-col justify-between"
-        style={{ ...typeBlock(s.color, s.deep), borderRadius: 13, padding: 12, minHeight: 140, opacity: lead ? 1 : 0.9 }}
+        style={{ ...typeBlock(s.color, s.deep), borderRadius: 3, padding: 12, minHeight: 140, opacity: lead ? 1 : 0.9 }}
       >
-        <TypeMark signature={s.signature} size={20} color={ON_COLOR} />
+        <TypeMark signature={s.signature} size={20} color="currentColor" />
         <p
           className="font-display mt-3 font-semibold"
           style={{ fontSize: nameSize(s.name), lineHeight: 1, letterSpacing: '-0.04em', overflowWrap: 'anywhere' }}
@@ -99,19 +99,19 @@ export const HeadToHead = forwardRef<
   const themShort = labels ? labels[1] : 'Rival';
 
   return (
-    <div ref={ref} style={{ width: CARD_WIDTH, borderRadius: 22, padding: 1, background: 'linear-gradient(160deg, #3a3631, #141312 45%, #2a2622)' }}>
+    <div ref={ref} style={{ width: CARD_WIDTH, borderRadius: 6, padding: 1, background: '#2c2c2c' }}>
     <div
       className="relative overflow-hidden"
       style={{
-        borderRadius: 21,
-        background: 'linear-gradient(165deg, #151514, #0c0c0c)',
+        borderRadius: 5,
+        background: '#141414',
         color: 'var(--color-text)',
       }}
     >
       {/* Header */}
       <div className="flex items-center justify-between px-5 pt-4 pb-3">
         <Wordmark size={19} />
-        <span className="text-[12px] font-semibold uppercase tracking-[0.06em] text-text2">Head to head</span>
+        <span className="font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-text2">Head to head</span>
       </div>
 
       {/* Verdict */}
@@ -132,15 +132,15 @@ export const HeadToHead = forwardRef<
 
       {/* Per-lift duel: fuels the group-chat argument */}
       {cmp.lifts.length > 0 && (
-        <div className="mt-4 border-t border-[#24221f] px-5 pt-3.5">
-          <div className="mb-2 grid grid-cols-[1fr_56px_56px] items-baseline text-[11px] font-semibold uppercase tracking-[0.06em] text-textmut">
+        <div className="mt-4 border-t border-[#262626] px-5 pt-3.5">
+          <div className="font-mono mb-2 grid grid-cols-[1fr_80px_80px] items-baseline text-[10px] font-medium uppercase tracking-[0.03em] text-textmut">
             <span>Percentile by lift</span>
             <span className="truncate text-right">{youShort}</span>
             <span className="truncate text-right">{themShort}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             {cmp.lifts.map((d) => (
-              <div key={d.id} className="tnum grid grid-cols-[1fr_56px_56px] items-baseline text-[14px]">
+              <div key={d.id} className="tnum grid grid-cols-[1fr_80px_80px] items-baseline text-[14px]">
                 <span className="truncate font-semibold text-text2">{LIFT_BY_ID[d.id]?.name ?? d.name}</span>
                 <span className="text-right" style={{ color: d.winner === 'you' ? 'var(--color-text)' : 'var(--color-textmut)', fontWeight: d.winner === 'you' ? 700 : 400 }}>
                   {Math.round(d.youPct)}
@@ -155,7 +155,7 @@ export const HeadToHead = forwardRef<
       )}
 
       {/* Footer: keep the loop going */}
-      <div className="mt-4 flex items-center justify-between border-t border-[#24221f] px-5 py-3.5">
+      <div className="mt-4 flex items-center justify-between border-t border-[#262626] px-5 py-3.5">
         <span className="font-display text-[18px] font-semibold leading-none">
           {labels ? 'Settle it' : cmp.outcome === 'win' ? 'Beat me' : 'Rematch'}
         </span>
