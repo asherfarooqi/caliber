@@ -133,14 +133,14 @@ export const HeadToHead = forwardRef<
       {/* Per-lift duel: fuels the group-chat argument */}
       {cmp.lifts.length > 0 && (
         <div className="mt-4 border-t border-[#262626] px-5 pt-3.5">
-          <div className="font-mono mb-2 grid grid-cols-[1fr_56px_56px] items-baseline text-[11px] font-medium uppercase tracking-[0.06em] text-textmut">
+          <div className="font-mono mb-2 grid grid-cols-[1fr_80px_80px] items-baseline text-[10px] font-medium uppercase tracking-[0.03em] text-textmut">
             <span>Percentile by lift</span>
             <span className="truncate text-right">{youShort}</span>
             <span className="truncate text-right">{themShort}</span>
           </div>
           <div className="flex flex-col gap-1.5">
             {cmp.lifts.map((d) => (
-              <div key={d.id} className="tnum grid grid-cols-[1fr_56px_56px] items-baseline text-[14px]">
+              <div key={d.id} className="tnum grid grid-cols-[1fr_80px_80px] items-baseline text-[14px]">
                 <span className="truncate font-semibold text-text2">{LIFT_BY_ID[d.id]?.name ?? d.name}</span>
                 <span className="text-right" style={{ color: d.winner === 'you' ? 'var(--color-text)' : 'var(--color-textmut)', fontWeight: d.winner === 'you' ? 700 : 400 }}>
                   {Math.round(d.youPct)}
