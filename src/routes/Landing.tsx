@@ -264,7 +264,7 @@ export function Landing({ onStart }: { onStart: () => void }) {
         </h2>
         <ol className="mt-8 grid gap-8 md:grid-cols-3 md:gap-10">
           {[
-            ['Enter your best recent sets', 'Weight and reps from a hard set on bench, squat, deadlift, or any of 60 lifts. We estimate your max.'],
+            ['Enter your best recent sets', 'Weight and reps from a hard set on bench, squat, deadlift, or any of 60+ lifts. We estimate your max.'],
             ['We rank each lift', 'Against published strength standards for your sex, adjusted for your age and bodyweight.'],
             ['Get your type and your card', 'Which side of your body leads, where you rank overall, and a card to post or challenge a friend with.'],
           ].map(([h, p], i) => (
@@ -275,6 +275,10 @@ export function Landing({ onStart }: { onStart: () => void }) {
             </li>
           ))}
         </ol>
+        <p className="mt-8 text-[15px] text-text2">
+          Questions about the score, kg vs lb or your data?{' '}
+          <Link to="/faq" className="font-semibold text-text underline underline-offset-4">Read the FAQ</Link>
+        </p>
         <div className="metal mt-12 rounded-3xl">
         <div className="flex flex-col items-start gap-3 rounded-md px-6 py-8 md:flex-row md:items-center md:justify-between md:px-10" style={{ background: '#141414', border: '1px solid #2a2a2a' }}>
           <div>

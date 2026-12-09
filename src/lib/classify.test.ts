@@ -81,3 +81,44 @@ describe('classify — unlock rule', () => {
     expect(classify(lifts, 92)!.id).toBe('different_breed');
   });
 });
+
+describe('classify — Dec 2026 fixes', () => {
+  it('a mild LOWER lean stays Powerbuilder; a normal 100/140/180 kg lifter is not a Mule', () => {
+    const lifts = [lr('bench_press', 52), lr('back_squat', 60), lr('deadlift', 75)];
+    const c = classify(lifts, 62)!;
+    expect(c.lean).toBe('lower');
+    expect(c.id).toBe('powerbuilder');
+  });
+
+  it('a 20+ point lower lean is The Mule', () => {
+    expect(classify([lr('bench_press', 45), lr('back_squat', 66)], 55)!.id).toBe('the_mule');
+  });
+
+  it('isolation lifts cannot carry someone into Different Breed', () => {
+    // Compounds average 84; elite curls/raises push the all-lift overall to 89.
+    const lifts = [
+      lr('bench_press', 84), lr('back_squat', 84), lr('deadlift', 84),
+      lr('barbell_curl', 99), lr('lateral_raise', 99), lr('tricep_pushdown', 99),
+    ];
+    const c = classify(lifts, 90)!;
+    expect(c.id).not.toBe('different_breed');
+  });
+
+  it('Different Breed still awarded when the compounds themselves are elite', () => {
+    const lifts = [lr('bench_press', 90), lr('back_squat', 91), lr('deadlift', 92), lr('barbell_curl', 60)];
+    expect(classify(lifts, 88)!.id).toBe('different_breed');
+  });
+
+  it('barbell lifts set the lean when entered; a big leg press does not tip it', () => {
+    // Squat + bench level, leg press far ahead: balanced, not The Mule.
+    const lifts = [lr('bench_press', 60), lr('back_squat', 60), lr('leg_press', 95)];
+    const c = classify(lifts, 72)!;
+    expect(c.lean).toBe('balanced');
+    expect(c.id).toBe('powerbuilder');
+  });
+
+  it('machine-only lifters still get a full type from their machines', () => {
+    const lifts = [lr('machine_chest_press', 70), lr('leg_press', 50)];
+    expect(classify(lifts, 60)!.id).toBe('glass_cannon');
+  });
+});

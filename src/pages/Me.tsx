@@ -95,7 +95,10 @@ export function Me({ onStart }: { onStart: () => void }) {
   };
 
   return (
-    <SiteShell tab="me">
+    <SiteShell tab="me" mid>
+      {/* Desktop: who you are + your card on the left, the detail on the right. */}
+      <div className="lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-x-12">
+      <div>
       <section className="pt-8">
         <p className="eyebrow">
           My profile · {points.length > 1 ? `since ${dateFmt(points[0].t)}` : dateFmt(latest.t)}
@@ -172,8 +175,11 @@ export function Me({ onStart }: { onStart: () => void }) {
         </div>
       )}
 
+      </div>
+
+      <div className="lg:pt-8">
       {points.length > 1 && (
-        <section className="mt-6 w-full rounded-3xl border border-line bg-surface p-5" aria-labelledby="progress-h">
+        <section className="mt-6 w-full rounded-3xl lg:mt-0 border border-line bg-surface p-5" aria-labelledby="progress-h">
           <h2 id="progress-h" className="font-display text-[26px] font-semibold leading-none text-text">
             Progress
           </h2>
@@ -267,6 +273,8 @@ export function Me({ onStart }: { onStart: () => void }) {
           </button>
         </div>
       </section>
+      </div>
+      </div>
     </SiteShell>
   );
 }
