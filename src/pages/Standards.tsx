@@ -136,7 +136,7 @@ export function Standards({ tool }: { tool: StandardsTool }) {
                   to={`/standards/${t}`}
                   aria-current={t === tool ? 'page' : undefined}
                   className={
-                    'inline-flex h-10 items-center whitespace-nowrap rounded-full border px-4 text-[14px] font-semibold transition-colors ' +
+                    'inline-flex h-10 items-center whitespace-nowrap rounded-sm border px-4 text-[14px] font-semibold transition-colors ' +
                     (t === tool ? 'border-accent bg-accent text-ink' : 'border-line text-text2 hover:border-textmut hover:text-text')
                   }
                 >
@@ -192,7 +192,7 @@ function LiftTool({ liftId, s, setS, setUnit }: { liftId: LiftId; s: CheckState;
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:gap-16">
       <section>
-        <h1 className="font-display text-[40px] font-semibold leading-[0.98] text-text md:text-[58px]">
+        <h1 className="font-display text-[49px] font-semibold leading-[0.98] text-text md:text-[71px]">
           How strong is your {noun}?
         </h1>
         <p className="mt-4 text-[16px] leading-relaxed text-text2">
@@ -233,7 +233,7 @@ function LiftTool({ liftId, s, setS, setUnit }: { liftId: LiftId; s: CheckState;
         {res ? (
           <div className="rounded-3xl border border-line bg-surface p-6 md:p-8">
             <p className="eyebrow">Your {noun}</p>
-            <p className="font-display mt-2 text-[60px] leading-[0.92] font-semibold text-text">{topLabel(res.percentile)}</p>
+            <p className="font-display mt-2 text-[73px] leading-[0.92] font-semibold text-text">{topLabel(res.percentile)}</p>
             <p className="mt-3 text-[16px] text-text2">
               <span className="font-semibold" style={{ color: TIER_COLOR[res.tier] }}>
                 {res.tier}
@@ -254,7 +254,7 @@ function LiftTool({ liftId, s, setS, setUnit }: { liftId: LiftId; s: CheckState;
 
         <div>
           <div className="flex items-baseline justify-between gap-4">
-            <h2 className="font-display text-[27px] font-semibold leading-none text-text">
+            <h2 className="font-display text-[33px] font-semibold leading-none text-text">
               {lift.name} standards
             </h2>
           </div>
@@ -268,7 +268,7 @@ function LiftTool({ liftId, s, setS, setUnit }: { liftId: LiftId; s: CheckState;
           {T && (
             <table className="mt-4 w-full border-collapse text-left">
               <thead>
-                <tr className="border-b border-line text-[12px] font-semibold uppercase tracking-[0.06em] text-textmut">
+                <tr className="font-mono border-b border-line text-[12px] font-medium uppercase tracking-[0.06em] text-textmut">
                   <th className="py-2 font-semibold">Level</th>
                   <th className="py-2 font-semibold">Top</th>
                   {bwOk && <th className="py-2 text-right font-semibold">Max</th>}
@@ -283,7 +283,7 @@ function LiftTool({ liftId, s, setS, setUnit }: { liftId: LiftId; s: CheckState;
                     <tr key={tier} className={'border-b border-line ' + (mine ? 'bg-raised' : '')}>
                       <td className="py-3 pl-2 font-semibold" style={{ color: TIER_COLOR[tier] }}>
                         {tier}
-                        {mine && <span className="ml-2 rounded-full px-2 py-0.5 text-[11px] font-semibold text-gold" style={{ border: '1px solid rgba(200,169,106,0.5)' }}>You</span>}
+                        {mine && <span className="ml-2 rounded-sm px-2 py-0.5 text-[11px] font-semibold text-text" style={{ border: '1px solid #3a3a3a' }}>You</span>}
                       </td>
                       <td className="py-3 text-text2">{['80%', '50%', '20%', '5%', '1%'][i]}</td>
                       {bwOk && <td className="py-3 text-right font-semibold text-text">{fmtW(fromKg(ratio * bwKg!, s.unit), s.unit)}</td>}
@@ -338,7 +338,7 @@ function ClubTool({ s, setS, setUnit }: { s: CheckState; setS: Setter; setUnit: 
   return (
     <div className="mt-8 grid gap-10 lg:grid-cols-[minmax(0,440px)_minmax(0,1fr)] lg:gap-16">
       <section>
-        <h1 className="font-display text-[40px] font-semibold leading-[0.98] text-text md:text-[58px]">
+        <h1 className="font-display text-[49px] font-semibold leading-[0.98] text-text md:text-[71px]">
           Am I in the 1,000 lb club?
         </h1>
         <p className="mt-4 text-[16px] leading-relaxed text-text2">
@@ -368,10 +368,10 @@ function ClubTool({ s, setS, setUnit }: { s: CheckState; setS: Setter; setUnit: 
       <section aria-live="polite" className="flex flex-col gap-8 lg:pt-4">
         <div
           className={'rounded-3xl p-6 md:p-8 ' + (inClub ? 'text-ink' : 'border border-line bg-surface')}
-          style={inClub ? { background: 'linear-gradient(150deg, #e3cb95, #b38f52)', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.4)' } : undefined}
+          style={inClub ? { background: '#F0C02F' } : undefined}
         >
           <p className={'eyebrow ' + (inClub ? '!text-ink/70' : '')}>{inClub ? "You're in" : 'Estimated total'}</p>
-          <p className="font-display mt-2 text-[69px] font-semibold leading-[0.98]">
+          <p className="font-display mt-2 text-[84px] font-semibold leading-[0.98]">
             {all ? Math.round(totalLb).toLocaleString('en-US') : '–'}
             <span className="ml-2 text-[36px]">lb</span>
           </p>
@@ -382,8 +382,8 @@ function ClubTool({ s, setS, setUnit }: { s: CheckState; setS: Setter; setUnit: 
                 ? `${Math.round(totalKg)} kg. Welcome to the club.`
                 : `${Math.round(totalKg)} kg. ${Math.ceil(1000 - totalLb)} lb to go.`}
           </p>
-          <div className={'relative mt-6 h-3 w-full overflow-hidden rounded-full ' + (inClub ? 'bg-ink/15' : 'bg-line')}>
-            <div className={'h-full rounded-full ' + (inClub ? 'bg-ink' : 'bg-gold')} style={{ width: `${Math.min(100, (totalLb / 1000) * 100)}%`, transition: 'width 500ms ease' }} />
+          <div className={'relative mt-6 h-3 w-full overflow-hidden rounded-sm ' + (inClub ? 'bg-ink/15' : 'bg-line')}>
+            <div className={'h-full rounded-sm ' + (inClub ? 'bg-ink' : 'bg-gold')} style={{ width: `${Math.min(100, (totalLb / 1000) * 100)}%`, transition: 'width 500ms ease' }} />
           </div>
           {all && (
             <ul className="mt-5 grid grid-cols-3 gap-3 text-[14px]">
@@ -398,13 +398,13 @@ function ClubTool({ s, setS, setUnit }: { s: CheckState; setS: Setter; setUnit: 
         </div>
 
         <div>
-          <h2 className="font-display text-[27px] font-semibold leading-none text-text">Plate math</h2>
+          <h2 className="font-display text-[33px] font-semibold leading-none text-text">Plate math</h2>
           <p className="mt-2 text-[14px] text-textmut">
             "Plates" means big plates per side. A 45 lb plate on a 45 lb bar, or 20 kg on a 20 kg bar.
           </p>
           <table className="mt-4 w-full border-collapse text-left">
             <thead>
-              <tr className="border-b border-line text-[12px] font-semibold uppercase tracking-[0.06em] text-textmut">
+              <tr className="font-mono border-b border-line text-[12px] font-medium uppercase tracking-[0.06em] text-textmut">
                 <th className="py-2 font-semibold">Plates</th>
                 <th className="py-2 text-right font-semibold">lb</th>
                 <th className="py-2 text-right font-semibold">kg</th>
@@ -458,10 +458,10 @@ function TypeCta({ s, lifts, text, source }: { s: CheckState; lifts: LiftId[]; t
   };
   return (
     <div className="metal rounded-3xl">
-      <div className="rounded-[23px] p-6 md:p-8" style={{ background: 'radial-gradient(90% 120% at 100% 0%, rgba(200,169,106,0.16), transparent 60%), linear-gradient(165deg, #151514, #0c0c0c)' }}>
-        <p className="font-display text-[28px] font-semibold leading-[1]">Get your lifter type</p>
+      <div className="rounded-md p-6 md:p-8" style={{ background: '#141414', border: '1px solid #2a2a2a' }}>
+        <p className="font-display text-[34px] font-semibold leading-[1]">Get your lifter type</p>
         <p className="mt-2 text-[15px] leading-relaxed text-text2">{text} What you typed here comes with you.</p>
-        <button onClick={go} className="btn-gold mt-5 inline-flex h-[52px] items-center rounded-full px-7 text-[16px] font-semibold">
+        <button onClick={go} className="btn-gold mt-5 inline-flex h-[52px] items-center rounded-sm px-7 text-[16px] font-semibold">
           Continue to my type
         </button>
       </div>
@@ -477,7 +477,7 @@ function RepStepper({ reps, onChange, label }: { reps: number; onChange: (r: num
         <button aria-label={`Fewer ${label} reps`} disabled={reps <= 1} onClick={() => onChange(Math.max(1, reps - 1))} className="h-full w-12 text-[22px] font-semibold text-text2 disabled:text-textmut/40">
           −
         </button>
-        <span className="font-display flex-1 text-center text-[26px] font-semibold text-text" aria-live="polite">
+        <span className="font-display flex-1 text-center text-[32px] font-semibold text-text" aria-live="polite">
           {reps}
         </span>
         <button aria-label={`More ${label} reps`} disabled={reps >= MAX_REPS} onClick={() => onChange(Math.min(MAX_REPS, reps + 1))} className="h-full w-12 text-[22px] font-semibold text-text2 disabled:text-textmut/40">
@@ -491,8 +491,8 @@ function RepStepper({ reps, onChange, label }: { reps: number; onChange: (r: num
 function Stat({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[12px] font-semibold uppercase tracking-[0.06em] text-textmut">{label}</p>
-      <p className="font-display mt-1 text-[27px] font-semibold leading-none text-text">{value}</p>
+      <p className="font-mono text-[12px] font-medium uppercase tracking-[0.06em] text-textmut">{label}</p>
+      <p className="font-display mt-1 text-[33px] font-semibold leading-none text-text">{value}</p>
     </div>
   );
 }
@@ -508,8 +508,8 @@ function Gauge({ pct }: { pct: number }) {
   ] as const;
   return (
     <div className="mt-6">
-      <div className="relative h-3 w-full rounded-full bg-line">
-        <div className="h-full rounded-full bg-text" style={{ width: `${Math.max(1.5, pct)}%`, transition: 'width 500ms ease' }} />
+      <div className="relative h-3 w-full rounded-sm bg-line">
+        <div className="h-full rounded-sm bg-text" style={{ width: `${Math.max(1.5, pct)}%`, transition: 'width 500ms ease' }} />
         {marks.map(([m]) => (
           <span key={m} aria-hidden className="absolute top-0 h-full w-[2px] bg-surface" style={{ left: `${m}%` }} />
         ))}

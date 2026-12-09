@@ -26,11 +26,11 @@ export function StepShell({
 /* --------------------------------- Buttons ----------------------------------- */
 
 export const primaryCls =
-  'btn-gold inline-flex w-full items-center justify-center rounded-full px-6 text-[16px] font-semibold ' +
+  'btn-gold inline-flex w-full items-center justify-center rounded-sm px-6 text-[16px] font-semibold ' +
   'disabled:cursor-not-allowed';
 
 export const secondaryCls =
-  'inline-flex items-center justify-center rounded-full border border-line px-5 text-[15px] font-semibold text-text ' +
+  'inline-flex items-center justify-center rounded-sm border border-line px-5 text-[15px] font-semibold text-text ' +
   'transition-colors hover:border-textmut disabled:opacity-50';
 
 export function PrimaryButton({ children, ...props }: ButtonHTMLAttributes<HTMLButtonElement>) {
