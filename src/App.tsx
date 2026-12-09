@@ -19,6 +19,7 @@ const TypesIndex = lazy(() => import('./pages/Types').then((m) => ({ default: m.
 const TypePage = lazy(() => import('./pages/Types').then((m) => ({ default: m.TypePage })));
 const Standards = lazy(() => import('./pages/Standards').then((m) => ({ default: m.Standards })));
 const Me = lazy(() => import('./pages/Me').then((m) => ({ default: m.Me })));
+const Simulator = lazy(() => import('./pages/Simulator').then((m) => ({ default: m.Simulator })));
 const Wrapped = lazy(() => import('./pages/Wrapped').then((m) => ({ default: m.Wrapped })));
 
 const TITLE = 'Caliber | What kind of lifter are you?';
@@ -34,7 +35,9 @@ function titleFor(route: Route): string {
         ? 'Am I in the 1,000 lb club? | Caliber'
         : `How strong is my ${route.tool.replace('-', ' ')}? Strength standards | Caliber`;
     case 'me':
-      return 'My card | Caliber';
+      return 'My profile | Caliber';
+    case 'simulate':
+      return 'Strength simulator | Caliber';
     case 'wrapped':
       return 'Caliber Wrapped | Your year in lifting';
     case 'quiz':
@@ -132,6 +135,9 @@ export default function App() {
       break;
     case 'me':
       page = <Me onStart={startFresh} />;
+      break;
+    case 'simulate':
+      page = <Simulator key={window.location.search} onStart={startFresh} />;
       break;
     case 'wrapped':
       page = <Wrapped key={window.location.search} onStart={startFresh} />;

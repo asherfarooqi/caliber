@@ -44,7 +44,7 @@ const DRAFT_KEY = 'caliber_then_draft';
 
 function wrappedEventProps(tn: ThenNow, s: Season) {
   return {
-    season: s.year ?? 'none',
+    season: s.month ? `month-${s.month}` : s.year ?? 'none',
     score_delta: tn.scoreDelta,
     type_changed: tn.typeChanged,
     then_type: tn.thenType ? ARCHETYPES[tn.thenType].name : 'none',
@@ -67,8 +67,20 @@ export function Wrapped({ onStart }: { onStart: () => void }) {
 
 type Kind = 'card' | 'story';
 
-function WrappedView({ now, then, year, onStart }: { now: IronRankResult; then: IronRankResult; year: number | null; onStart: () => void }) {
-  const s = useMemo(() => season(year), [year]);
+function WrappedView({
+  now,
+  then,
+  year,
+  month,
+  onStart,
+}: {
+  now: IronRankResult;
+  then: IronRankResult;
+  year: number | null;
+  month: string | null;
+  onStart: () => void;
+}) {
+  const s = useMemo(() => season(year, month), [year, month]);
   const tn = useMemo(() => compareThenNow(then, now), [then, now]);
   const own = useMemo(() => isOwn(now.input), [now]);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -158,7 +170,7 @@ function WrappedView({ now, then, year, onStart }: { now: IronRankResult; then: 
   const shareLink = async () => {
     const canNative = typeof navigator !== 'undefined' && !!navigator.share;
     const sid = newShareId();
-    const url = tagShareUrl(wrappedUrl(now, then, year, shareOrigin() || window.location.origin), 'wrapped', sid);
+    const url = tagShareUrl(wrappedUrl(now, then, year, shareOrigin() || window.location.origin, month), 'wrapped', sid);
     const text = shareText(tn, s);
     trackEvent('wrapped_shared', { ...props, via: 'link', method: canNative ? 'native' : 'clipboard', share_id: sid });
     if (canNative) {
@@ -186,7 +198,7 @@ function WrappedView({ now, then, year, onStart }: { now: IronRankResult; then: 
   }, [onStart]);
 
   const outro: Outro = useMemo(
-    () => (own ? { label: `Share my ${s.year ? 'Wrapped' : 'card'}`, onClick: () => void exportImage('story') } : { label: `Make my own ${s.year ? 'Wrapped' : 'card'}`, onClick: makeMine }),
+    () => (own ? { label: `Share my ${s.noun}`, onClick: () => void exportImage('story') } : { label: `Make my own ${s.month ? 'card' : s.noun}`, onClick: makeMine }),
     [own, s, exportImage, makeMine],
   );
 
@@ -215,7 +227,7 @@ function WrappedView({ now, then, year, onStart }: { now: IronRankResult; then: 
   return (
     <SiteShell tab={null} wide>
       {/* The headline would spoil the story, so it's only for screen readers here. */}
-      <h1 className="sr-only">{headline(tn)}</h1>
+      <h1 className="sr-only">{headline(tn, s)}</h1>
       <div className="grid grid-cols-1 gap-12 pt-5 lg:grid-cols-[420px_420px] lg:items-start lg:justify-center lg:gap-20 lg:pt-10">
         <section aria-label="Story">
           <p className="eyebrow mb-3" style={{ color: 'var(--color-gold)' }}>
@@ -236,7 +248,7 @@ function WrappedView({ now, then, year, onStart }: { now: IronRankResult; then: 
           {own ? (
             <div className="mt-5">
               <button onClick={shareLink} className={primaryCls} style={{ minHeight: 56 }}>
-                Share my {s.year ? 'Wrapped' : 'card'}
+                Share my {s.noun}
               </button>
               <div className="mt-2 grid grid-cols-2 gap-2">
                 <button onClick={() => exportImage('card')} disabled={busy !== null} className={secondaryCls + ' h-12'}>
@@ -261,7 +273,7 @@ function WrappedView({ now, then, year, onStart }: { now: IronRankResult; then: 
           ) : (
             <div className="mt-5">
               <button onClick={makeMine} className={primaryCls} style={{ minHeight: 56 }}>
-                Make my own {s.year ? 'Wrapped' : 'card'}
+                Make my own {s.month ? 'card' : s.noun}
               </button>
               <p className="mt-2 text-center text-[13px] text-textmut">Free. No signup. Two sets of numbers.</p>
             </div>

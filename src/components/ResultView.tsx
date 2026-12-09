@@ -10,6 +10,7 @@ import { ShareActions } from './ShareActions';
 import { FitWidth } from './FitWidth';
 import { RoadToType, ClubsPanel } from './Progression';
 import { WrappedBand } from './WrappedBand';
+import { DivisionPanel, DnaPanel, SimulatorLink } from './StrengthProfile';
 import { encodeResult } from '../lib/share';
 import { Link } from './Link';
 import { TypeMark } from './brand';
@@ -165,6 +166,9 @@ export function ResultView({
         </section>
       )}
 
+      {!viewer && !opponent && <DivisionPanel result={result} source="result" />}
+      {!opponent && <DnaPanel result={result} source="result" />}
+      {!viewer && !opponent && <SimulatorLink q={encodeResult(result)} from="result" />}
       {!viewer && !opponent && <RoadToType result={result} source="result" />}
       {!viewer && !opponent && <ClubsPanel result={result} />}
 

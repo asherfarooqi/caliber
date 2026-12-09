@@ -15,6 +15,7 @@ export type Route =
   | { name: 'standards'; tool: StandardsTool }
   | { name: 'me' }
   | { name: 'wrapped' }
+  | { name: 'simulate' }
   | { name: 'notfound' };
 
 export type Tab = 'home' | 'types' | 'standards' | 'me';
@@ -47,6 +48,7 @@ export function parseRoute(pathname: string, search: string, state: unknown): Ro
     return STANDARDS_TOOLS.includes(tool) ? { name: 'standards', tool } : { name: 'notfound' };
   }
   if (path === '/me') return { name: 'me' };
+  if (path === '/simulate') return { name: 'simulate' };
   return { name: 'notfound' };
 }
 
@@ -71,6 +73,7 @@ export function tabOf(route: Route): Tab | null {
     case 'standards':
       return 'standards';
     case 'me':
+    case 'simulate':
       return 'me';
     default:
       return null;

@@ -54,17 +54,17 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
         <div>
           <In i={1}>
             <p className="font-display font-semibold leading-[0.9]" style={{ fontSize: '19cqw', letterSpacing: '-0.05em' }}>
-              {s.year ? 'Wrapped' : 'Then'}
+              {s.introTop}
             </p>
           </In>
           <In i={2}>
             <p className="font-display font-semibold leading-[0.9]" style={{ fontSize: '19cqw', letterSpacing: '-0.05em', color: 'var(--color-gold)' }}>
-              {s.year ?? 'vs Now'}
+              {s.introBottom}
             </p>
           </In>
           <In i={3}>
             <p className="mt-5 text-text2" style={{ fontSize: '5cqw' }}>
-              {s.year ? 'Your year under the bar.' : 'How far you’ve come.'}
+              {s.tagline}
             </p>
           </In>
         </div>
@@ -84,13 +84,13 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
       <div className="flex h-full flex-col justify-between">
         <In>
           <p className="font-semibold uppercase tracking-[0.1em] opacity-75" style={{ fontSize: '3.4cqw' }}>
-            {s.year ? `January ${s.year}` : 'Then'}
+            {s.year ? `January ${s.year}` : s.thenLabel}
           </p>
         </In>
         <div>
           <In i={1}>
             <p style={{ fontSize: '6cqw' }} className="opacity-85">
-              {s.year ? 'In January you were' : 'You started as'}
+              {s.thenIntro}
             </p>
           </In>
           <In i={2}>
@@ -150,7 +150,7 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
               {b.thenMax} <ToGlyph size={14} /> {b.nowMax} {tn.unit} estimated max
             </p>
             <p className="tnum mt-1 text-textmut" style={{ fontSize: '4cqw' }}>
-              Up {Math.round(b.pctChange * 100)}% {s.year ? 'on January' : 'since then'}
+              Up {Math.round(b.pctChange * 100)}% {s.sinceThen}
             </p>
           </In>
         </div>
@@ -221,7 +221,7 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
           </div>
           <In i={5}>
             <p className="text-text2" style={{ fontSize: '5cqw' }}>
-              {tn.newClubs.length === 1 ? 'One club' : `${tn.newClubs.length} clubs`} joined since {s.year ? 'January' : 'then'}.
+              {tn.newClubs.length === 1 ? 'One club' : `${tn.newClubs.length} clubs`} joined since {s.sinceWord}.
             </p>
           </In>
         </div>
@@ -284,13 +284,13 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
           </In>
           <In i={2}>
             <p className="font-display mt-3 font-semibold leading-[0.95]" style={{ fontSize: '12cqw', letterSpacing: '-0.05em' }}>
-              {headline(tn)}
+              {headline(tn, s)}
             </p>
           </In>
           <In i={3}>
             <p className="mt-4 text-text2" style={{ fontSize: '5cqw' }}>
               {topLabel(tn.now.composite.overallPct)} for your age and bodyweight.
-              {tn.direction === 'up' ? ` ${signed(tn.scoreDelta)} Strength Score ${s.year ? 'on the year' : 'since then'}.` : ''}
+              {tn.direction === 'up' ? ` ${signed(tn.scoreDelta)} Strength Score ${s.span}.` : ''}
             </p>
           </In>
         </div>
