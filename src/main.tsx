@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import './index.css';
 import App from './App';
 import { initAnalytics } from './lib/analytics';
+import { bootAccount } from './lib/account-lite';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
@@ -18,3 +19,6 @@ if (typeof window.requestIdleCallback === 'function') {
 } else {
   window.setTimeout(() => initAnalytics(), 1500);
 }
+
+// Signed-in devices sync their cards in the background; everyone else never loads the client.
+window.setTimeout(bootAccount, 2000);
