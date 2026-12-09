@@ -1,7 +1,7 @@
 import { forwardRef, type ReactNode } from 'react';
 import { HANDLE, shareHost } from '../config';
 import { TIER_COLOR, type Tier } from '../data/standards';
-import { ON_COLOR, TypeMark, Wordmark, hexA, typeBlock } from './brand';
+import { TypeMark, Wordmark, typeBlock } from './brand';
 
 /** Native card width: the export geometry. FitWidth scales it on small phones. */
 export const CARD_WIDTH = 392;
@@ -47,115 +47,104 @@ export interface CardFaceProps {
   teaserNote?: ReactNode;
 }
 
-/** Name size: fit the longest unbreakable word into the block (Funnel Display is wide). */
+/** Name size: fit the longest unbreakable word (Archivo condensed caps, ~0.44em a letter). */
 function nameSize(name: string): number {
   const longest = Math.max(...name.split(' ').map((w) => w.length));
-  return longest >= 12 ? 44 : longest >= 10 ? 48 : longest >= 8 ? 52 : 56;
+  return longest >= 13 ? 56 : longest >= 12 ? 60 : longest >= 10 ? 68 : longest >= 8 ? 78 : 86;
 }
 
-const CARD_EDGE = 'linear-gradient(160deg, #3a3631, #141312 45%, #2a2622)';
+const RULE = '1px solid #262626';
 
 /**
- * The Caliber card, as a sports card: header strip, a flat block in the type's
- * colour with the name set huge in ink, a stat line, per-lift gauges with tier
- * ticks, earned club stamps, and a footer that carries the invitation.
+ * The Caliber card, as a meet sheet: header strip, a flat block in the type's
+ * plate colour with the name set huge, a two-cell scoreboard (rank, score),
+ * one row per lift with a hairline rule, earned club stamps, and a footer
+ * that carries the invitation. Square corners, no gradients.
  * Pure presentation: the real result (ResultCard) and the landing preview
  * (LandingCard) both render through this, so the preview is the product.
  */
 export const CardFace = forwardRef<HTMLDivElement, CardFaceProps>(function CardFace(p, ref) {
-  const ink = p.rolling ? 'var(--color-text2)' : ON_COLOR;
   const display = p.name ?? 'Type locked';
-  const block = p.rolling
-    ? { background: '#1d1c1a', boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.06)', color: ink }
-    : typeBlock(p.color, p.deep);
+  const block = p.rolling ? { background: '#1c1c1c', color: 'var(--color-text2)' } : typeBlock(p.color);
+  const bar = p.light;
 
   return (
-    <div ref={ref} style={{ width: CARD_WIDTH, borderRadius: 22, padding: 1, background: CARD_EDGE }}>
-      <div
-        className="relative overflow-hidden"
-        style={{
-          borderRadius: 21,
-          background: `radial-gradient(120% 70% at 100% 0%, ${hexA(p.color, p.rolling ? 0 : 0.22)} 0%, transparent 60%), linear-gradient(165deg, #151514, #0c0c0c)`,
-          color: 'var(--color-text)',
-          transition: 'background 380ms ease',
-        }}
-      >
+    <div
+      ref={ref}
+      className="relative overflow-hidden"
+      style={{ width: CARD_WIDTH, borderRadius: 6, border: '1px solid #2c2c2c', background: '#141414', color: 'var(--color-text)' }}
+    >
       {!p.bare && (
-        <div className="flex items-center justify-between px-5 pt-4 pb-3.5">
-          <Wordmark size={19} />
-          <span className="tnum text-[11px] font-semibold uppercase tracking-[0.08em] text-textmut">{p.chip}</span>
+        <div className="flex items-center justify-between px-4 py-3" style={{ borderBottom: RULE }}>
+          <Wordmark size={17} />
+          <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em] text-textmut">{p.chip}</span>
         </div>
       )}
 
-      {/* The colour block: identity first */}
-      <div
-        className="relative mx-3 overflow-hidden"
-        style={{
-          ...block,
-          borderRadius: 15,
-          padding: '16px 18px 18px',
-          marginTop: p.bare ? 12 : 0,
-          transition: 'background 380ms ease',
-        }}
-      >
+      {/* The plate block: identity first */}
+      <div className="relative overflow-hidden" style={{ ...block, padding: '14px 16px 16px', transition: 'background 380ms ease' }}>
         <div className="flex items-start justify-between">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em]" style={{ opacity: 0.72 }}>
+          <span className="font-mono text-[10.5px] font-medium uppercase tracking-[0.06em]" style={{ opacity: 0.75 }}>
             {p.name ? 'Lifter type' : 'Lifter type · locked'}
           </span>
-          <TypeMark signature={p.signature} size={26} color={p.rolling ? 'var(--color-textmut)' : 'rgba(244,240,232,0.92)'} />
+          <TypeMark signature={p.signature} size={24} color="currentColor" style={{ opacity: p.rolling ? 0.4 : 0.9 }} />
         </div>
         <p
           key={p.stampIn ? `in-${display}` : display}
-          className={'font-display mt-5 font-semibold ' + (p.stampIn ? 'ir-stamp' : '')}
-          style={{ fontSize: p.name ? nameSize(display) : 40, lineHeight: 1, letterSpacing: '-0.045em' }}
+          className={'font-display mt-5 ' + (p.stampIn ? 'ir-stamp' : '')}
+          style={{ fontSize: p.name ? nameSize(display) : 48, lineHeight: 0.86 }}
         >
           {display}
         </p>
-        <p className="mt-2 text-[16px] font-medium leading-snug" style={{ opacity: p.rolling ? 0 : 0.88 }}>
+        <p className="mt-2.5 text-[15px] font-medium leading-snug" style={{ opacity: p.rolling ? 0 : 0.92 }}>
           {p.tagline}
         </p>
       </div>
 
-      {p.teaserNote && <div className="mx-5 mt-3 text-[13px] leading-snug text-text2">{p.teaserNote}</div>}
+      {p.teaserNote && <div className="px-4 pt-3 text-[13px] leading-snug text-text2">{p.teaserNote}</div>}
 
-      {/* Stat line */}
-      <div className="flex items-end justify-between gap-4 px-5 pt-4">
-        <div className="min-w-0">
-          <p className="font-display text-[37px] font-semibold leading-[0.98]">{p.topLabel}</p>
-          <p className="mt-2 text-[13px] leading-snug text-text2">{p.strongerLine}</p>
+      {/* Scoreboard */}
+      <div className="grid grid-cols-[1fr_auto]" style={{ borderBottom: RULE, borderTop: p.teaserNote ? RULE : undefined, marginTop: p.teaserNote ? 12 : 0 }}>
+        <div className="min-w-0 px-4 pt-3 pb-3" style={{ borderRight: RULE }}>
+          <p className="eyebrow" style={{ fontSize: 10.5 }}>Rank</p>
+          <p className="font-display mt-1.5 text-[50px]">{p.topLabel}</p>
         </div>
-        <div className="shrink-0 text-right">
-          <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-textmut">Score</p>
-          <p className="font-display mt-0.5 text-[34px] font-semibold leading-none">{p.score}</p>
-          {p.dots ? <p className="tnum mt-1 text-[11px] font-semibold text-textmut">DOTS {Math.round(p.dots)}</p> : null}
+        <div className="min-w-[120px] px-4 pt-3 pb-3">
+          <p className="eyebrow" style={{ fontSize: 10.5 }}>Score</p>
+          <p className="font-display mt-1.5 text-[50px]">{p.score}</p>
         </div>
       </div>
-      <p className="px-5 pt-1.5 text-[11px] text-textmut">Adjusted for age and bodyweight</p>
+      <div className="flex items-baseline justify-between gap-3 px-4 py-2.5" style={{ borderBottom: RULE }}>
+        <p className="text-[13px] leading-snug text-text2">{p.strongerLine}</p>
+        <p className="font-mono shrink-0 text-[10.5px] uppercase tracking-[0.04em] text-textmut">
+          {p.dots ? `DOTS ${Math.round(p.dots)} · ` : ''}age + BW adj.
+        </p>
+      </div>
 
-      {/* Per-lift gauges */}
-      <div className="mx-5 mt-4 flex flex-col gap-3.5 border-t border-[#24221f] pt-4">
-        {p.lifts.map((l) => (
-          <div key={l.name} style={{ opacity: l.unranked ? 0.7 : 1 }}>
+      {/* One row per lift */}
+      <div>
+        {p.lifts.map((l, i) => (
+          <div key={l.name} className="px-4 py-2.5" style={{ opacity: l.unranked ? 0.7 : 1, borderTop: i ? RULE : undefined }}>
             <div className="flex items-baseline justify-between gap-3">
-              <span className="truncate text-[14px] font-semibold">{l.name}</span>
-              <span className="tnum shrink-0 text-[12px] text-textmut">
+              <span className="truncate text-[14px] font-bold uppercase" style={{ fontStretch: '80%', letterSpacing: '0.01em' }}>{l.name}</span>
+              <span className="font-mono shrink-0 text-[11.5px] text-textmut">
+                {l.detail ? <span>{l.detail} · </span> : null}
                 {l.unranked ? (
                   'not ranked'
                 ) : (
-                  <span className="font-semibold" style={{ color: TIER_COLOR[l.tier] }}>
+                  <span className="font-medium" style={{ color: TIER_COLOR[l.tier] }}>
                     {l.tier}
                   </span>
                 )}
-                {l.detail ? <span> · {l.detail}</span> : null}
               </span>
             </div>
             {!l.unranked && (
-              <div className="relative mt-2 h-[4px] w-full overflow-hidden rounded-full" style={{ background: '#22211f' }}>
+              <div className="relative mt-2 h-[3px] w-full overflow-hidden" style={{ background: '#262626' }}>
                 <div
-                  className="h-full rounded-full"
+                  className="h-full"
                   style={{
                     width: p.barsFilled === false ? '0%' : `${Math.max(2, Math.round(l.pct))}%`,
-                    background: `linear-gradient(90deg, ${p.color}, ${p.light})`,
+                    background: bar,
                     transition: 'width 900ms cubic-bezier(0.2,0.8,0.2,1)',
                   }}
                 />
@@ -166,12 +155,12 @@ export const CardFace = forwardRef<HTMLDivElement, CardFaceProps>(function CardF
       </div>
 
       {p.stamps && p.stamps.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 px-5 pt-4">
+        <div className="flex flex-wrap gap-1.5 px-4 py-3" style={{ borderTop: RULE }}>
           {p.stamps.map((s) => (
             <span
               key={s}
-              className="rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.07em]"
-              style={{ border: '1px solid rgba(200,169,106,0.5)', color: 'var(--color-gold)' }}
+              className="font-mono rounded-xs px-2 py-1 text-[10px] font-medium uppercase tracking-[0.05em] text-text"
+              style={{ border: '1px solid #3a3a3a' }}
             >
               {s}
             </span>
@@ -180,17 +169,16 @@ export const CardFace = forwardRef<HTMLDivElement, CardFaceProps>(function CardF
       )}
 
       {!p.bare ? (
-        <div className="mx-5 mt-4 flex items-center justify-between border-t border-[#24221f] py-3.5">
-          <span className="font-display text-[18px] font-semibold leading-none">Beat my {p.score}</span>
-          <span className="text-right text-[12px] leading-tight text-textmut">
-            <span className="block font-medium text-text2">{shareHost()}</span>
+        <div className="flex items-center justify-between px-4 py-3" style={{ borderTop: RULE }}>
+          <span className="font-display text-[22px] leading-none">Beat my {p.score}</span>
+          <span className="font-mono text-right text-[10.5px] uppercase leading-tight tracking-[0.04em] text-textmut">
+            <span className="block text-text2">{shareHost()}</span>
             {HANDLE}
           </span>
         </div>
       ) : (
-        <div className="h-5" />
+        <div className="h-4" />
       )}
-      </div>
     </div>
   );
 });

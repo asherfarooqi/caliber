@@ -140,7 +140,7 @@ export function LiftLibrary() {
       className="flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-raised px-3 py-2.5 text-left transition-colors hover:border-textmut"
     >
       <span className="text-[15px] font-medium text-text">{l.name}</span>
-      <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-textmut">
+      <span className="font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-textmut">
         {l.bodyPart}
         {l.kind === 'isolation' ? ' · iso' : ''}
       </span>
@@ -237,7 +237,7 @@ export function LiftLibrary() {
           <button
             onClick={() => setBrowseOpen((o) => !o)}
             aria-expanded={browseOpen}
-            className="flex w-full items-center justify-center gap-2 rounded-full border border-line bg-transparent py-3 text-[14px] font-semibold text-text2 transition-colors hover:border-textmut hover:text-text"
+            className="flex w-full items-center justify-center gap-2 rounded-sm border border-line bg-transparent py-3 text-[14px] font-semibold text-text2 transition-colors hover:border-textmut hover:text-text"
           >
             {browseOpen ? 'Hide catalog' : `Browse all lifts (${addableAll.length})`}
           </button>
@@ -255,7 +255,7 @@ export function LiftLibrary() {
                       aria-expanded={open}
                       className="flex w-full items-center justify-between rounded-lg px-2 py-2 text-left transition-colors hover:bg-raised"
                     >
-                      <span className="text-[13px] font-semibold uppercase tracking-[0.06em] text-text">{bp}</span>
+                      <span className="font-mono text-[13px] font-medium uppercase tracking-[0.06em] text-text">{bp}</span>
                       <span className="tnum text-[12px] text-textmut">{lifts.length} {open ? '▾' : '▸'}</span>
                     </button>
                     {open && (
@@ -268,7 +268,7 @@ export function LiftLibrary() {
                           >
                             <span>{l.name}</span>
                             {l.kind === 'isolation' && (
-                              <span className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.04em] text-textmut">iso</span>
+                              <span className="font-mono shrink-0 text-[10px] font-medium uppercase tracking-[0.04em] text-textmut">iso</span>
                             )}
                           </button>
                         ))}

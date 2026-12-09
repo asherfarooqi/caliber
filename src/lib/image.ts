@@ -9,7 +9,7 @@ export async function nodeToBlob(node: HTMLElement, pixelRatio: number): Promise
   // Fonts must be loaded or the PNG falls back to system fonts (§6.1).
   await document.fonts.ready;
   // No cacheBust: it appends ?t=… to font URLs and re-downloads every webfont.
-  const blob = await toBlob(node, { pixelRatio, backgroundColor: '#09090A' });
+  const blob = await toBlob(node, { pixelRatio, backgroundColor: '#0C0C0C' });
   if (!blob) throw new Error('empty export');
   return blob;
 }

@@ -36,7 +36,7 @@ function In({ i = 0, children, className = '', style }: { i?: number; children: 
   );
 }
 
-const BLACK: CSSProperties = { background: 'radial-gradient(90% 60% at 50% 35%, #1b1a18 0%, #09090a 72%)', color: 'var(--color-text)' };
+const BLACK: CSSProperties = { background: '#0c0c0c', color: 'var(--color-text)' };
 
 function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void): Slide[] {
   const thenA = tn.thenType ? ARCHETYPES[tn.thenType] : null;
@@ -79,11 +79,11 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
 
   slides.push({
     id: 'then',
-    bg: thenA ? typeBlock(thenA.color, thenA.deep) : { background: 'linear-gradient(150deg,#3a3833,#1d1c1a)', color: ON_COLOR },
+    bg: thenA ? typeBlock(thenA.color, thenA.deep) : { background: '#2a2a2a', color: ON_COLOR },
     body: (
       <div className="flex h-full flex-col justify-between">
         <In>
-          <p className="font-semibold uppercase tracking-[0.1em] opacity-75" style={{ fontSize: '3.4cqw' }}>
+          <p className="font-mono font-medium uppercase tracking-[0.1em] opacity-75" style={{ fontSize: '3.4cqw' }}>
             {s.year ? `January ${s.year}` : 'Then'}
           </p>
         </In>
@@ -110,7 +110,7 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
           <span className="font-display font-semibold leading-none" style={{ fontSize: '8cqw' }}>
             {topLabel(tn.then.composite.overallPct)}
           </span>
-          {thenA && <TypeMark signature={thenA.signature} size={44} color={ON_COLOR} style={{ opacity: 0.9 }} />}
+          {thenA && <TypeMark signature={thenA.signature} size={44} color="currentColor" style={{ opacity: 0.9 }} />}
         </In>
       </div>
     ),
@@ -211,8 +211,8 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
             {tn.newClubs.slice(0, 4).map((c, i) => (
               <In key={c} i={i + 1}>
                 <span
-                  className="font-display inline-block rounded-full font-semibold"
-                  style={{ fontSize: '7.4cqw', padding: '1.6cqw 4.4cqw', border: '1px solid rgba(200,169,106,0.6)', color: 'var(--color-gold)', letterSpacing: '-0.03em' }}
+                  className="font-display inline-block rounded-sm font-semibold"
+                  style={{ fontSize: '7.4cqw', padding: '1.6cqw 4.4cqw', border: '1px solid #f2f1ed', color: 'var(--color-text)' }}
                 >
                   {c}
                 </span>
@@ -231,11 +231,11 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
 
   slides.push({
     id: 'now',
-    bg: nowA ? typeBlock(nowA.color, nowA.deep) : { background: 'linear-gradient(150deg,#3a3833,#1d1c1a)', color: ON_COLOR },
+    bg: nowA ? typeBlock(nowA.color, nowA.deep) : { background: '#2a2a2a', color: ON_COLOR },
     body: (
       <div className="flex h-full flex-col justify-between">
         <In>
-          <p className="font-semibold uppercase tracking-[0.1em] opacity-75" style={{ fontSize: '3.4cqw' }}>
+          <p className="font-mono font-medium uppercase tracking-[0.1em] opacity-75" style={{ fontSize: '3.4cqw' }}>
             Now
           </p>
         </In>
@@ -262,7 +262,7 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
           <span className="font-display font-semibold leading-none" style={{ fontSize: '8cqw' }}>
             {topLabel(tn.now.composite.overallPct)}
           </span>
-          {nowA && <TypeMark signature={nowA.signature} size={44} color={ON_COLOR} style={{ opacity: 0.9 }} />}
+          {nowA && <TypeMark signature={nowA.signature} size={44} color="currentColor" style={{ opacity: 0.9 }} />}
         </In>
       </div>
     ),
@@ -300,7 +300,7 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
               e.stopPropagation();
               outro.onClick();
             }}
-            className="btn-gold flex h-[52px] w-full items-center justify-center rounded-full text-[16px] font-semibold"
+            className="btn-gold flex h-[52px] w-full items-center justify-center rounded-sm text-[16px] font-semibold"
           >
             {outro.label}
           </button>
@@ -309,7 +309,7 @@ function buildSlides(tn: ThenNow, s: Season, outro: Outro, onReplay: () => void)
               e.stopPropagation();
               onReplay();
             }}
-            className="h-11 w-full rounded-full text-[15px] font-semibold text-text2 hover:text-text"
+            className="h-11 w-full rounded-sm text-[15px] font-semibold text-text2 hover:text-text"
           >
             Replay
           </button>
@@ -401,14 +401,14 @@ export function WrappedStory({
           go(-1);
         }
       }}
-      className="relative mx-auto w-full select-none lg:mx-0 overflow-hidden rounded-[22px] outline-none focus-visible:ring-2 focus-visible:ring-text"
+      className="relative mx-auto w-full select-none lg:mx-0 overflow-hidden rounded-md outline-none focus-visible:ring-2 focus-visible:ring-text"
       style={{
         aspectRatio: '9 / 16',
         maxHeight: 'calc(100svh - 200px)',
         maxWidth: 'min(100%, calc((100svh - 200px) * 9 / 16))',
         containerType: 'inline-size',
         WebkitTouchCallout: 'none',
-        boxShadow: '0 0 0 1px #262421, 0 30px 80px -40px rgba(0,0,0,0.8)',
+        boxShadow: '0 0 0 1px #272727, 0 30px 80px -40px rgba(0,0,0,0.8)',
       }}
     >
       <div key={`${slide.id}-${run}`} className="absolute inset-0 flex flex-col" style={{ ...slide.bg, padding: '15cqw 7cqw 8cqw' }} aria-live="polite">
@@ -418,13 +418,13 @@ export function WrappedStory({
       {/* Progress: one segment per slide. The running segment's animation ends the slide. */}
       <div className="pointer-events-none absolute inset-x-0 top-0 z-10 flex gap-1 px-3 pt-3">
         {slides.map((s, i) => (
-          <div key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/25">
+          <div key={s.id} className="h-[3px] flex-1 overflow-hidden rounded-sm bg-white/25">
             {i < idx || (i === idx && (still || i === last)) ? (
-              <div className="h-full w-full rounded-full bg-white/90" />
+              <div className="h-full w-full rounded-sm bg-white/90" />
             ) : i === idx ? (
               <div
                 key={`${idx}-${run}`}
-                className="wr-progress h-full rounded-full bg-white/90"
+                className="wr-progress h-full rounded-sm bg-white/90"
                 style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }}
                 onAnimationEnd={() => go(1)}
               />
