@@ -209,6 +209,20 @@ export function trackEvent(name: string, props: Props = {}): void {
   }
 }
 
+/**
+ * Tie this browser's events to a signed-in account (by its opaque id only, never
+ * the email), or forget it on sign-out. No-op when PostHog is off or not loaded.
+ */
+export function identifyUser(id: string | null): void {
+  try {
+    if (!ph) return;
+    if (id) ph.identify(id);
+    else ph.reset();
+  } catch {
+    /* analytics must never break the product */
+  }
+}
+
 /** Fire an event at most once per session (for first_lift_entered). */
 export function trackEventOnce(onceKey: string, name: string, props: Props = {}): void {
   try {

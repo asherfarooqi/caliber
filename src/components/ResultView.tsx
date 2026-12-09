@@ -11,6 +11,7 @@ import { FitWidth } from './FitWidth';
 import { RoadToType, ClubsPanel } from './Progression';
 import { WrappedBand } from './WrappedBand';
 import { DivisionPanel, DnaPanel, SimulatorLink } from './StrengthProfile';
+import { AccountNudge } from './AccountNudge';
 import { encodeResult } from '../lib/share';
 import { Link } from './Link';
 import { TypeMark } from './brand';
@@ -139,6 +140,7 @@ export function ResultView({
       )}
 
       {!viewer && !opponent && <WrappedBand from="result" nowQ={encodeResult(result)} />}
+      {!viewer && !opponent && <AccountNudge />}
 
       {!(viewer && opponent) && arch && (
         <section className="flex w-full flex-col gap-4 pt-2" aria-labelledby="meaning-h">
