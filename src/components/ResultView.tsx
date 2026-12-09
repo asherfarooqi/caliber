@@ -85,7 +85,10 @@ export function ResultView({
   };
 
   return (
-    <div className="flex w-full flex-col items-center gap-6">
+    <div className="flex w-full flex-col items-center gap-6 lg:grid lg:grid-cols-[400px_minmax(0,1fr)] lg:items-start lg:gap-x-12">
+      {/* Desktop: the card and its actions on the left, the breakdown on the
+          right. One column on phones. */}
+      <div className="flex w-full flex-col items-center gap-6">
       <FitWidth width={CARD_WIDTH}>
         {opponent ? (
           <HeadToHead
@@ -139,6 +142,9 @@ export function ResultView({
         </div>
       )}
 
+      </div>
+
+      <div className="flex w-full flex-col items-center gap-6">
       {!viewer && !opponent && <WrappedBand from="result" nowQ={encodeResult(result)} />}
       {!viewer && !opponent && <AccountNudge />}
 
@@ -191,6 +197,9 @@ export function ResultView({
             Your type comes from compound lifts only: how your upper-body lifts compare with your lower-body lifts,
             and whether one lift stands far above the rest. <Link to="/types" className="font-semibold text-text underline-offset-4 hover:underline">See all ten</Link>.
           </p>
+          <p>
+            <Link to="/faq" className="font-semibold text-text underline-offset-4 hover:underline">More answers</Link> on kg vs lb, estimated maxes and your data.
+          </p>
         </div>
       </details>
 
@@ -210,6 +219,7 @@ export function ResultView({
             Start over
           </button>
         )}
+      </div>
       </div>
     </div>
   );

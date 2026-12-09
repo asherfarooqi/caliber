@@ -21,6 +21,7 @@ const Standards = lazy(() => import('./pages/Standards').then((m) => ({ default:
 const Me = lazy(() => import('./pages/Me').then((m) => ({ default: m.Me })));
 const Simulator = lazy(() => import('./pages/Simulator').then((m) => ({ default: m.Simulator })));
 const Leagues = lazy(() => import('./pages/Leagues').then((m) => ({ default: m.Leagues })));
+const FaqPage = lazy(() => import('./pages/Faq').then((m) => ({ default: m.FaqPage })));
 const Wrapped = lazy(() => import('./pages/Wrapped').then((m) => ({ default: m.Wrapped })));
 
 const TITLE = 'Caliber | What kind of lifter are you?';
@@ -39,6 +40,8 @@ function titleFor(route: Route): string {
       return 'My profile | Caliber';
     case 'simulate':
       return 'Strength simulator | Caliber';
+    case 'faq':
+      return 'How Caliber works: score, standards, kg vs lb, privacy | Caliber';
     case 'leagues':
     case 'league':
       return 'Leagues | Caliber';
@@ -153,6 +156,9 @@ export default function App() {
       break;
     case 'join':
       page = <Leagues key={route.code} view="join" code={route.code} />;
+      break;
+    case 'faq':
+      page = <FaqPage onStart={startFresh} />;
       break;
     case 'wrapped':
       page = <Wrapped key={window.location.search} onStart={startFresh} />;

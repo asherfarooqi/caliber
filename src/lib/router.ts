@@ -16,6 +16,7 @@ export type Route =
   | { name: 'me' }
   | { name: 'wrapped' }
   | { name: 'simulate' }
+  | { name: 'faq' }
   | { name: 'leagues' }
   | { name: 'league'; leagueId: string }
   | { name: 'join'; code: string }
@@ -52,6 +53,7 @@ export function parseRoute(pathname: string, search: string, state: unknown): Ro
   }
   if (path === '/me') return { name: 'me' };
   if (path === '/simulate') return { name: 'simulate' };
+  if (path === '/faq') return { name: 'faq' };
   if (path === '/leagues') return { name: 'leagues' };
   const lg = path.match(/^\/leagues\/([0-9a-f-]{36})$/i);
   if (lg) return { name: 'league', leagueId: lg[1].toLowerCase() };

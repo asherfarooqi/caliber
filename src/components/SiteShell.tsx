@@ -21,12 +21,15 @@ export function SiteShell({
   tab,
   children,
   wide = false,
+  mid = false,
   hideCta = false,
 }: {
   tab: Tab | null;
   children: ReactNode;
   /** Pages with a desktop grid (home, types) get the wider column. */
   wide?: boolean;
+  /** Phone column, opening to two columns on desktop (result, profile, simulator). */
+  mid?: boolean;
   hideCta?: boolean;
 }) {
   const nav = (to: Tab) => trackEvent('nav_clicked', { to, from: tab ?? 'none' });
@@ -67,7 +70,7 @@ export function SiteShell({
         </div>
       </header>
 
-      <div className={'mx-auto w-full px-5 md:px-8 ' + (wide ? 'max-w-[1120px]' : 'max-w-[520px]')}>{children}</div>
+      <div className={'mx-auto w-full px-5 md:px-8 ' + (wide ? 'max-w-[1120px]' : mid ? 'max-w-[520px] lg:max-w-[1040px]' : 'max-w-[520px]')}>{children}</div>
 
       <footer className="mx-auto mt-16 w-full max-w-[1120px] border-t border-line px-5 pt-8 pb-28 md:px-8 md:pb-12">
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
@@ -84,6 +87,7 @@ export function SiteShell({
             <Link to="/standards/squat" className="text-text2 hover:text-text">Squat standards</Link>
             <Link to="/standards/deadlift" className="text-text2 hover:text-text">Deadlift standards</Link>
             <Link to="/standards/1000-lb-club" className="text-text2 hover:text-text">1,000 lb club</Link>
+            <Link to="/faq" className="text-text2 hover:text-text">FAQ</Link>
           </nav>
         </div>
         <p className="mt-8 text-[13px] text-textmut">

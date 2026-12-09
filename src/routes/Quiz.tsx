@@ -181,7 +181,7 @@ function QuizFlow() {
 
   if (phase === 'result' && result) {
     return (
-      <SiteShell tab="me" hideCta>
+      <SiteShell tab="me" hideCta mid>
         <div className="pt-6">
           <ResultView
             result={result}

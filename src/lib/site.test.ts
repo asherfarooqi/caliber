@@ -258,6 +258,7 @@ describe('routes', () => {
     expect(r('/standards')).toEqual({ name: 'standards', tool: 'bench' });
     expect(r('/standards/1000-lb-club')).toEqual({ name: 'standards', tool: '1000-lb-club' });
     expect(r('/me')).toEqual({ name: 'me' });
+    expect(r('/faq')).toEqual({ name: 'faq' });
   });
 
   it('every standards tool and type slug resolves', () => {

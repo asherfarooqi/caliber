@@ -78,7 +78,10 @@ function SimulatorView({ base }: { base: IronRankResult }) {
   const simA = simType ? ARCHETYPES[simType] : null;
 
   return (
-    <SiteShell tab="me">
+    <SiteShell tab="me" mid>
+      {/* Desktop: controls on the left, what they change on the right. */}
+      <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-x-12">
+      <div>
       <section className="pt-8">
         <p className="eyebrow">Strength simulator</p>
         <h1 className="font-display mt-2 text-[37px] font-semibold leading-[0.98] text-text">What if?</h1>
@@ -186,19 +189,24 @@ function SimulatorView({ base }: { base: IronRankResult }) {
         </ul>
       </section>
 
-      <div className="mt-6 flex flex-col gap-4">
+      </div>
+
+      <div className="lg:pt-8">
+      <div className="mt-6 flex flex-col gap-4 lg:mt-0">
         <DnaPanel result={sim} compare={changed ? baseDna : undefined} source="sim" />
         <DivisionPanel result={sim} source="sim" />
       </div>
 
       <p className="mt-6 text-[13px] leading-snug text-textmut">
-        The gold tick on each DNA bar is where you are now. Estimated maxes use the same formula as your card, so a heavier set at the same reps is all
+        Once you change a lift, the tick on each DNA bar marks where you are now. Estimated maxes use the same formula as your card, so a heavier set at the same reps is all
         it takes.
       </p>
       <div className="mt-5 flex gap-2">
         <Link to="/me" className={secondaryCls + ' h-[48px] flex-1'}>
           Back to my profile
         </Link>
+      </div>
+      </div>
       </div>
     </SiteShell>
   );

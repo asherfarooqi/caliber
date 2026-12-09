@@ -95,7 +95,7 @@ export const ARCHETYPES: Record<ArchetypeId, Archetype> = {
     icon: '◆',
     signature: [5, 5, 5, 5],
     earned:
-      "Upper and lower body rank close together, and you're at the 35th percentile or higher overall.",
+      "You're at the 35th percentile or higher, and your upper and lower body rank within 8 points of each other, or your legs and pull lead by less than 20. (Deadlifts naturally rank higher than presses, so that much lower lean is normal.)",
   },
   mirror_athlete: {
     id: 'mirror_athlete',
@@ -171,7 +171,7 @@ export const ARCHETYPES: Record<ArchetypeId, Archetype> = {
     icon: '★',
     signature: [9, 9, 9, 9],
     earned:
-      '88th percentile or higher overall, with upper and lower body within 18 points of each other.',
+      'Your compound lifts average the 88th percentile or higher, with upper and lower body within 18 points of each other.',
   },
   deadlift_demon: {
     id: 'deadlift_demon',

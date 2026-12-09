@@ -120,7 +120,7 @@ export function Result({ onStartQuiz }: { onStartQuiz: () => void }) {
   }
 
   return (
-    <SiteShell tab={mine ? 'me' : null} hideCta={!viewer}>
+    <SiteShell tab={mine ? 'me' : null} hideCta={!viewer} mid>
       <main className="py-6">
         {viewer && <ViewerIntro result={result} opponent={opponent} />}
         <ResultView
