@@ -166,9 +166,11 @@ export function Me({ onStart }: { onStart: () => void }) {
         </section>
       )}
 
-      <div className="mt-6">
-        <AccountPanel cards={list.length} />
-      </div>
+      {ACCOUNTS_ENABLED && (
+        <div className="mt-6">
+          <AccountPanel cards={list.length} />
+        </div>
+      )}
 
       {points.length > 1 && (
         <section className="mt-6 w-full rounded-3xl border border-line bg-surface p-5" aria-labelledby="progress-h">
@@ -188,6 +190,20 @@ export function Me({ onStart }: { onStart: () => void }) {
         <DivisionPanel result={r} source="me" />
         <DnaPanel result={r} source="me" />
         <SimulatorLink q={latest.q} from="me" />
+        {ACCOUNTS_ENABLED && (
+          <Link
+            to="/leagues"
+            onClick={() => trackEvent('leagues_cta_clicked', { from: 'me' })}
+            className="flex w-full items-center gap-4 rounded-3xl border border-line bg-surface p-5 transition-colors hover:border-textmut"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="eyebrow block">Private leagues</span>
+              <span className="font-display mt-1.5 block text-[21px] font-semibold leading-[1.05] text-text">Rank your crew, gym or team</span>
+              <span className="mt-1.5 block text-[14px] leading-snug text-text2">Invite-only boards built from everyone's real cards.</span>
+            </span>
+            <span className="inline-flex h-11 shrink-0 items-center rounded-full border border-line px-5 text-[15px] font-semibold text-text">Open</span>
+          </Link>
+        )}
         <RecordsPanel records={records} />
         <WrappedBand from="me" nowQ={latest.q} />
         <RoadToType result={r} source="me" />

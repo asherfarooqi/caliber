@@ -20,6 +20,7 @@ const TypePage = lazy(() => import('./pages/Types').then((m) => ({ default: m.Ty
 const Standards = lazy(() => import('./pages/Standards').then((m) => ({ default: m.Standards })));
 const Me = lazy(() => import('./pages/Me').then((m) => ({ default: m.Me })));
 const Simulator = lazy(() => import('./pages/Simulator').then((m) => ({ default: m.Simulator })));
+const Leagues = lazy(() => import('./pages/Leagues').then((m) => ({ default: m.Leagues })));
 const Wrapped = lazy(() => import('./pages/Wrapped').then((m) => ({ default: m.Wrapped })));
 
 const TITLE = 'Caliber | What kind of lifter are you?';
@@ -38,6 +39,11 @@ function titleFor(route: Route): string {
       return 'My profile | Caliber';
     case 'simulate':
       return 'Strength simulator | Caliber';
+    case 'leagues':
+    case 'league':
+      return 'Leagues | Caliber';
+    case 'join':
+      return 'Join a league | Caliber';
     case 'wrapped':
       return 'Caliber Wrapped | Your year in lifting';
     case 'quiz':
@@ -138,6 +144,15 @@ export default function App() {
       break;
     case 'simulate':
       page = <Simulator key={window.location.search} onStart={startFresh} />;
+      break;
+    case 'leagues':
+      page = <Leagues view="list" />;
+      break;
+    case 'league':
+      page = <Leagues key={route.leagueId} view="board" id={route.leagueId} />;
+      break;
+    case 'join':
+      page = <Leagues key={route.code} view="join" code={route.code} />;
       break;
     case 'wrapped':
       page = <Wrapped key={window.location.search} onStart={startFresh} />;

@@ -44,3 +44,29 @@ hides and the app behaves exactly as before.
 Free-plan note: Supabase pauses a free project after a week with no requests.
 While paused, sign-in fails gracefully and cards stay on the device. Upgrade
 to Pro once real people are signing in.
+
+## Private leagues
+
+Invite-only leaderboards for a friend group, gym, school or team, on top of
+accounts. Routes: `/leagues` (mine, create, join by code), `/leagues/:id`
+(the board), `/join/:code` (invite link).
+
+- **Setup:** after `0001_accounts.sql`, run `supabase/migrations/0002_leagues.sql`
+  in the SQL editor. No new env vars.
+- **Data:** `profiles` (display name, visible only to you and people who share a
+  league with you), `leagues` (name, kind, 6-character code, owner),
+  `league_members` (each member's newest card `card_q` and the card they joined
+  with `base_q`). A league is invisible until you join; joining and creating go
+  through `join_league()` / `create_league()` (security definer), and
+  `league_preview()` shows only name, kind and size for an invite link.
+- **Fairness:** scores are never stored. Every board recomputes from the lifts
+  in each card and ranks everyone against the same group (gym-goers), so
+  picking an easier comparison group gains nothing. Lift boards rank by
+  age/bodyweight-adjusted percentile, not raw kilos.
+- **Moderation:** the owner can remove members or delete the league; anyone can
+  leave. Limits: 10 leagues per owner, 200 members per league.
+- **Freshness:** opening a league posts your newest saved card to every league
+  you're in. "Most improved" counts from the card you joined with.
+- **Events:** `leagues_viewed`, `league_created`, `league_joined`,
+  `league_invite_shared`, `league_left`, `league_member_removed`,
+  `league_deleted`, `leagues_cta_clicked`.

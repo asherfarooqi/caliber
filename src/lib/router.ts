@@ -16,6 +16,9 @@ export type Route =
   | { name: 'me' }
   | { name: 'wrapped' }
   | { name: 'simulate' }
+  | { name: 'leagues' }
+  | { name: 'league'; leagueId: string }
+  | { name: 'join'; code: string }
   | { name: 'notfound' };
 
 export type Tab = 'home' | 'types' | 'standards' | 'me';
@@ -49,6 +52,11 @@ export function parseRoute(pathname: string, search: string, state: unknown): Ro
   }
   if (path === '/me') return { name: 'me' };
   if (path === '/simulate') return { name: 'simulate' };
+  if (path === '/leagues') return { name: 'leagues' };
+  const lg = path.match(/^\/leagues\/([0-9a-f-]{36})$/i);
+  if (lg) return { name: 'league', leagueId: lg[1].toLowerCase() };
+  const j = path.match(/^\/join\/([A-Za-z0-9]{6})$/);
+  if (j) return { name: 'join', code: j[1].toUpperCase() };
   return { name: 'notfound' };
 }
 
@@ -74,6 +82,9 @@ export function tabOf(route: Route): Tab | null {
       return 'standards';
     case 'me':
     case 'simulate':
+    case 'leagues':
+    case 'league':
+    case 'join':
       return 'me';
     default:
       return null;
