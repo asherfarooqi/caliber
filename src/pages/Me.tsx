@@ -19,18 +19,24 @@ import { goToQuiz } from '../lib/nav';
 import { navigate } from '../lib/router';
 import { persist, stateFromInput } from '../state/quizReducer';
 import { primaryCls, secondaryCls } from '../components/ui';
+import { AccountPanel } from '../components/AccountPanel';
+import { ACCOUNTS_ENABLED, useAccount } from '../lib/account-lite';
 
 const dateFmt = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
 /**
- * /me: your card, kept on this device (no account). The latest card, the road
+ * /me: your card, kept on this device, and synced if you choose to sign in. The latest card, the road
  * to your next type, clubs, your saved goal, and every past card with the
  * score change between them.
  */
 export function Me({ onStart }: { onStart: () => void }) {
   const [version, setVersion] = useState(0);
-  const list = useMemo(() => historyResults(), [version]);
+  const acct = useAccount();
+  // dataVersion bumps when a sync brings in cards from another device.
+  const list = useMemo(() => historyResults(), [version, acct.dataVersion]);
   const [goal, setGoal] = useState(readGoal);
+  useEffect(() => setGoal(readGoal()), [acct.dataVersion]);
+  const signedIn = acct.status === 'signed-in';
   const latest = list[0];
 
   useEffect(() => {
@@ -45,13 +51,17 @@ export function Me({ onStart }: { onStart: () => void }) {
           <p className="eyebrow">My card</p>
           <h1 className="font-display mt-3 text-[46px] font-semibold leading-[0.98] text-text">No card yet</h1>
           <p className="mt-4 text-[17px] leading-relaxed text-text2">
-            Your cards live here, on this device. No account. Get your type and it shows up here, with the road to
-            your next one.
+            {ACCOUNTS_ENABLED
+              ? 'Get your type and it shows up here, with the road to your next one. No account needed. Already have one? Sign in below.'
+              : 'Your cards live here, on this device. No account. Get your type and it shows up here, with the road to your next one.'}
           </p>
           <button onClick={onStart} className={primaryCls + ' mt-8 h-[56px]'}>
             Get my type
           </button>
         </section>
+        <div className="mt-10">
+          <AccountPanel cards={0} />
+        </div>
       </SiteShell>
     );
   }
@@ -113,6 +123,7 @@ export function Me({ onStart }: { onStart: () => void }) {
       )}
 
       <div className="mt-6 flex flex-col gap-4">
+        <AccountPanel cards={list.length} />
         <WrappedBand from="me" nowQ={latest.q} />
         <RoadToType result={r} source="me" />
         <ClubsPanel result={r} />
@@ -122,7 +133,7 @@ export function Me({ onStart }: { onStart: () => void }) {
         <h2 id="history-h" className="font-display text-[26px] font-semibold leading-none text-text">
           History
         </h2>
-        <p className="mt-2 text-[14px] text-textmut">Saved on this device only.</p>
+        <p className="mt-2 text-[14px] text-textmut">{signedIn ? 'Synced to your account.' : 'Saved on this device only.'}</p>
         <ol className="mt-4 border-t border-line">
           {list.map((h, i) => {
             const a = h.result.archetype ? ARCHETYPES[h.result.archetype.id] : null;
@@ -160,7 +171,7 @@ export function Me({ onStart }: { onStart: () => void }) {
           )}
           <button
             onClick={() => {
-              if (!window.confirm('Remove every saved card from this device?')) return;
+              if (!window.confirm(signedIn ? 'Remove every saved card from this device and your account?' : 'Remove every saved card from this device?')) return;
               clearHistory();
               clearGoal();
               clearLastWrapped();
@@ -171,7 +182,7 @@ export function Me({ onStart }: { onStart: () => void }) {
             }}
             className="text-[13px] text-textmut underline-offset-4 hover:text-text hover:underline"
           >
-            Clear this device
+            {signedIn ? 'Clear my cards' : 'Clear this device'}
           </button>
         </div>
       </section>
