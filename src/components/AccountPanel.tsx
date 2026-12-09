@@ -4,7 +4,7 @@ import { trackEvent } from '../lib/analytics';
 import { primaryCls, secondaryCls } from './ui';
 
 const fieldCls =
-  'w-full rounded-2xl border border-line bg-raised px-5 py-4 text-[17px] text-text outline-none transition-colors ' +
+  'w-full rounded-md border border-line bg-raised px-5 py-4 text-[17px] text-text outline-none transition-colors ' +
   'placeholder:text-textmut focus:border-text';
 
 const timeFmt = (t: number) => new Date(t).toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
@@ -78,7 +78,7 @@ export function AccountPanel({ cards }: { cards: number }) {
   if (acct.status === 'unknown') return null;
 
   return (
-    <section id="account" className="rounded-3xl border border-line bg-surface p-5" aria-labelledby="account-h">
+    <section id="account" className="rounded-md border border-line bg-surface p-5" aria-labelledby="account-h">
       <p className="eyebrow">Account · optional</p>
       <h2 id="account-h" className="font-display mt-1.5 text-[22px] font-semibold leading-[1.1] text-text">
         Keep your cards on every device
@@ -184,7 +184,7 @@ function SignedIn({ email, syncing, syncedAt }: { email: string | null; syncing:
   };
 
   return (
-    <section id="account" className="rounded-3xl border border-line bg-surface p-5" aria-labelledby="account-h">
+    <section id="account" className="rounded-md border border-line bg-surface p-5" aria-labelledby="account-h">
       <p className="eyebrow">Account</p>
       <h2 id="account-h" className="mt-1.5 break-all text-[17px] font-semibold text-text">
         {email ?? 'Signed in'}
