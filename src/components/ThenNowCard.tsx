@@ -84,7 +84,7 @@ export const ThenNowCard = forwardRef<HTMLDivElement, { tn: ThenNow; season: Sea
 
         <div className="px-5" style={{ paddingTop: bare ? 18 : 0 }}>
           <p className="font-display text-[30px] font-semibold leading-[1.02]" style={{ letterSpacing: '-0.04em' }}>
-            {headline(tn)}
+            {headline(tn, season)}
           </p>
         </div>
 

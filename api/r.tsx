@@ -40,7 +40,14 @@ export function wrappedMeta(params: URLSearchParams): { title: string; desc: str
     return null;
   }
   const y = Math.round(Number(params.get('y')));
-  const label = params.get('y') && y >= 2024 && y <= 2100 ? `Caliber Wrapped ${y}` : 'Caliber then vs now';
+  const mm = (params.get('m') ?? '').match(/^(\d{4})-(\d{2})$/);
+  const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+  const month = mm && Number(mm[2]) >= 1 && Number(mm[2]) <= 12 ? `${MONTHS[Number(mm[2]) - 1]} ${mm[1]}` : null;
+  const label = month
+    ? `Caliber ${month} report`
+    : params.get('y') && y >= 2024 && y <= 2100
+      ? `Caliber Wrapped ${y}`
+      : 'Caliber then vs now';
   const nowName = ARCH_NAME[params.get('ar') ?? ''] ?? null;
   const thenName = ARCH_NAME[then.get('ar') ?? ''] ?? null;
   const a = Number(then.get('sc'));
@@ -55,9 +62,13 @@ export function wrappedMeta(params: URLSearchParams): { title: string; desc: str
         : null;
   const title = change ? `${change} | ${label}` : label;
   const desc =
-    d !== null && d >= 10
-      ? `+${d} Strength Score this year, adjusted for age and bodyweight. ${y ? 'Where were you in January?' : 'Where did you start?'}`
-      : 'Two sets of lifts, then and now, lift by lift. What does your year look like?';
+    month
+      ? d !== null && d >= 10
+        ? `+${d} Strength Score this month, adjusted for age and bodyweight. How did your month go?`
+        : 'A month of lifting, lift by lift: new PRs, score and type. How did your month go?'
+      : d !== null && d >= 10
+        ? `+${d} Strength Score this year, adjusted for age and bodyweight. ${y ? 'Where were you in January?' : 'Where did you start?'}`
+        : 'Two sets of lifts, then and now, lift by lift. What does your year look like?';
   return { title, desc };
 }
 

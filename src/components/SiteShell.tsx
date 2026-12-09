@@ -9,7 +9,7 @@ const TABS: { id: Tab; label: string; to: string; icon: (on: boolean) => ReactNo
   { id: 'home', label: 'Home', to: '/', icon: (on) => <HomeIcon on={on} /> },
   { id: 'types', label: 'Types', to: '/types', icon: (on) => <TypesIcon on={on} /> },
   { id: 'standards', label: 'Standards', to: '/standards', icon: (on) => <PlateIcon on={on} /> },
-  { id: 'me', label: 'My card', to: '/me', icon: (on) => <CardIcon on={on} /> },
+  { id: 'me', label: 'Profile', to: '/me', icon: (on) => <CardIcon on={on} /> },
 ];
 
 /**

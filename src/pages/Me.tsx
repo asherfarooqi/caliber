@@ -6,6 +6,18 @@ import { Link } from '../components/Link';
 import { TypeMark, typeBlock } from '../components/brand';
 import { RoadToType, ClubsPanel } from '../components/Progression';
 import { WrappedBand } from '../components/WrappedBand';
+import {
+  DivisionBadge,
+  DivisionPanel,
+  DnaPanel,
+  LadderStrip,
+  MonthlyPanel,
+  RecordsPanel,
+  ScoreChart,
+  SimulatorLink,
+  TypeTimeline,
+} from '../components/StrengthProfile';
+import { monthlyPick, ownCards, peakScore, personalRecords, progression, typeEras } from '../lib/profile';
 import { clearLastWrapped } from '../lib/season';
 import { ARCHETYPES, typeSlug } from '../data/archetypes';
 import { LIFT_BY_ID } from '../data/standards';
@@ -22,6 +34,7 @@ import { primaryCls, secondaryCls } from '../components/ui';
 import { AccountPanel } from '../components/AccountPanel';
 import { ACCOUNTS_ENABLED, useAccount } from '../lib/account-lite';
 
+const signedNum = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${Math.abs(n)}` : '±0');
 const dateFmt = (t: number) => new Date(t).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
 /**
@@ -38,6 +51,12 @@ export function Me({ onStart }: { onStart: () => void }) {
   useEffect(() => setGoal(readGoal()), [acct.dataVersion]);
   const signedIn = acct.status === 'signed-in';
   const latest = list[0];
+  const own = useMemo(() => ownCards(list), [list]);
+  const points = useMemo(() => progression(own), [own]);
+  const eras = useMemo(() => typeEras(points), [points]);
+  const records = useMemo(() => personalRecords(own), [own]);
+  const pick = useMemo(() => monthlyPick(own), [own]);
+  const peak = peakScore(points);
 
   useEffect(() => {
     trackEvent('me_viewed', { cards: list.length, has_goal: !!goal });
@@ -48,7 +67,7 @@ export function Me({ onStart }: { onStart: () => void }) {
     return (
       <SiteShell tab="me">
         <section className="pt-12 text-left">
-          <p className="eyebrow">My card</p>
+          <p className="eyebrow">My profile</p>
           <h1 className="font-display mt-3 text-[56px] font-semibold leading-[0.98] text-text">No card yet</h1>
           <p className="mt-4 text-[17px] leading-relaxed text-text2">
             {ACCOUNTS_ENABLED
@@ -78,10 +97,35 @@ export function Me({ onStart }: { onStart: () => void }) {
   return (
     <SiteShell tab="me">
       <section className="pt-8">
-        <p className="eyebrow">My card · {dateFmt(latest.t)}</p>
+        <p className="eyebrow">
+          My profile · {points.length > 1 ? `since ${dateFmt(points[0].t)}` : dateFmt(latest.t)}
+        </p>
         <h1 className="font-display mt-2 text-[45px] font-semibold leading-[0.98] text-text">
           {arch ? arch.name : topLabel(r.composite.overallPct)}
         </h1>
+        <p className="mt-2.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[14px] text-text2">
+          <DivisionBadge score={r.composite.strengthScore} />
+          <span>{topLabel(r.composite.overallPct)} for your age and bodyweight</span>
+        </p>
+        <div className="mt-3">
+          <LadderStrip score={r.composite.strengthScore} />
+        </div>
+        <dl className="mt-5 grid grid-cols-3 gap-3 border-y border-line py-4">
+          <div>
+            <dt className="text-[12px] text-textmut">Strength Score</dt>
+            <dd className="tnum font-display mt-1 text-[24px] font-semibold leading-none text-text">{r.composite.strengthScore}</dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-textmut">{points.length > 1 ? 'Since first card' : 'Cards'}</dt>
+            <dd className="tnum font-display mt-1 text-[24px] font-semibold leading-none text-text">
+              {points.length > 1 ? signedNum(r.composite.strengthScore - points[0].score) : own.length}
+            </dd>
+          </div>
+          <div>
+            <dt className="text-[12px] text-textmut">Peak</dt>
+            <dd className="tnum font-display mt-1 text-[24px] font-semibold leading-none text-text">{peak ? peak.score : r.composite.strengthScore}</dd>
+          </div>
+        </dl>
       </section>
 
       <div className="mt-6">
@@ -122,8 +166,45 @@ export function Me({ onStart }: { onStart: () => void }) {
         </section>
       )}
 
+      {ACCOUNTS_ENABLED && (
+        <div className="mt-6">
+          <AccountPanel cards={list.length} />
+        </div>
+      )}
+
+      {points.length > 1 && (
+        <section className="mt-6 w-full rounded-3xl border border-line bg-surface p-5" aria-labelledby="progress-h">
+          <h2 id="progress-h" className="font-display text-[26px] font-semibold leading-none text-text">
+            Progress
+          </h2>
+          <p className="mt-2 text-[14px] text-textmut">
+            {points.length} cards · Strength Score over time, division lines behind it.
+          </p>
+          <ScoreChart points={points} />
+          <TypeTimeline eras={eras} />
+        </section>
+      )}
+
       <div className="mt-6 flex flex-col gap-4">
-        <AccountPanel cards={list.length} />
+        <MonthlyPanel pick={pick} />
+        <DivisionPanel result={r} source="me" />
+        <DnaPanel result={r} source="me" />
+        <SimulatorLink q={latest.q} from="me" />
+        {ACCOUNTS_ENABLED && (
+          <Link
+            to="/leagues"
+            onClick={() => trackEvent('leagues_cta_clicked', { from: 'me' })}
+            className="flex w-full items-center gap-4 rounded-3xl border border-line bg-surface p-5 transition-colors hover:border-textmut"
+          >
+            <span className="min-w-0 flex-1">
+              <span className="eyebrow block">Private leagues</span>
+              <span className="font-display mt-1.5 block text-[21px] font-semibold leading-[1.05] text-text">Rank your crew, gym or team</span>
+              <span className="mt-1.5 block text-[14px] leading-snug text-text2">Invite-only boards built from everyone's real cards.</span>
+            </span>
+            <span className="inline-flex h-11 shrink-0 items-center rounded-sm border border-line px-5 text-[15px] font-semibold text-text">Open</span>
+          </Link>
+        )}
+        <RecordsPanel records={records} />
         <WrappedBand from="me" nowQ={latest.q} />
         <RoadToType result={r} source="me" />
         <ClubsPanel result={r} />

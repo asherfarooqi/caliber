@@ -20,11 +20,13 @@ import { fromKg, type Unit } from './units';
 
 export const THEN_PARAM = 'then';
 export const YEAR_PARAM = 'y';
+/** `m=2026-12` frames the same story as a monthly report. */
+export const MONTH_PARAM = 'm';
 
 /* ---------------------------------- Season ---------------------------------- */
 
 export { season, seasonYear, type Season } from './season';
-import type { Season } from './season';
+import { parseMonth, type Season } from './season';
 
 function parseYear(raw: string | null): number | null {
   const y = Math.round(Number(raw));
@@ -33,17 +35,19 @@ function parseYear(raw: string | null): number | null {
 
 /* ------------------------------------ URL ----------------------------------- */
 
-export function wrappedPath(now: IronRankResult, then: IronRankResult, year: number | null): string {
-  const y = year ? `&${YEAR_PARAM}=${year}` : '';
+export function wrappedPath(now: IronRankResult, then: IronRankResult, year: number | null, month: string | null = null): string {
+  const y = month ? `&${MONTH_PARAM}=${month}` : year ? `&${YEAR_PARAM}=${year}` : '';
   return `/wrapped?${encodeResult(now)}&${THEN_PARAM}=${encodeURIComponent(encodeResult(then))}${y}`;
 }
 
-export function wrappedUrl(now: IronRankResult, then: IronRankResult, year: number | null, origin: string): string {
-  return origin + wrappedPath(now, then, year);
+export function wrappedUrl(now: IronRankResult, then: IronRankResult, year: number | null, origin: string, month: string | null = null): string {
+  return origin + wrappedPath(now, then, year, month);
 }
 
 /** Both sides of a /wrapped link, or null when either side doesn't decode. */
-export function decodeWrapped(params: URLSearchParams): { now: IronRankResult; then: IronRankResult; year: number | null } | null {
+export function decodeWrapped(
+  params: URLSearchParams,
+): { now: IronRankResult; then: IronRankResult; year: number | null; month: string | null } | null {
   const now = decodeResult(params);
   const raw = params.get(THEN_PARAM);
   if (!now || !raw) return null;
@@ -54,7 +58,8 @@ export function decodeWrapped(params: URLSearchParams): { now: IronRankResult; t
     then = null;
   }
   if (!then || then.input.sex !== now.input.sex) return null;
-  return { now, then, year: parseYear(params.get(YEAR_PARAM)) };
+  const month = parseMonth(params.get(MONTH_PARAM))?.key ?? null;
+  return { now, then, year: month ? null : parseYear(params.get(YEAR_PARAM)), month };
 }
 
 /* -------------------------------- Comparison -------------------------------- */
@@ -170,13 +175,13 @@ export function signed(n: number): string {
 }
 
 /** The card and page headline: the transformation in a few words. */
-export function headline(tn: ThenNow): string {
+export function headline(tn: ThenNow, s?: Season): string {
   const from = typeName(tn.thenType);
   const to = typeName(tn.nowType);
   if (from && to && tn.typeChanged) return `${from} to ${to}`;
   if (to && !tn.typeChanged) return `Still ${withArticle(to)}`;
   if (to) return `Became ${withArticle(to)}`;
-  return tn.direction === 'up' ? `${signed(tn.scoreDelta)} this year` : tn.direction === 'down' ? 'A rebuilding year' : 'Held the line';
+  return tn.direction === 'up' ? `${signed(tn.scoreDelta)} ${s?.month ? 'this month' : 'this year'}` : tn.direction === 'down' ? (s?.month ? 'A rebuilding month' : 'A rebuilding year') : 'Held the line';
 }
 
 /** One line under the score change. Never mocks a down year. */
@@ -190,9 +195,9 @@ export function scoreSentence(tn: ThenNow): string {
 
 /** The text that rides along with a shared Wrapped link. */
 export function shareText(tn: ThenNow, s: Season): string {
-  const lead = s.year ? `My Caliber Wrapped ${s.year}` : 'My Caliber then vs now';
+  const lead = s.month ? `My Caliber ${s.title} report` : s.year ? `My Caliber Wrapped ${s.year}` : 'My Caliber then vs now';
   const delta = tn.direction === 'flat' ? '' : `, ${signed(tn.scoreDelta)}`;
-  return `${lead}: ${headline(tn)}${delta}. ${s.thenQuestion}`;
+  return `${lead}: ${headline(tn, s)}${delta}. ${s.thenQuestion}`;
 }
 
 /* ------------------------------ Building "then" ------------------------------ */
