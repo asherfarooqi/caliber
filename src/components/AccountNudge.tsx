@@ -10,7 +10,7 @@ export function AccountNudge() {
     <Link
       to="/me"
       onClick={() => trackEvent('account_nudge_clicked', { from: 'result' })}
-      className="flex w-full items-center justify-between gap-3 rounded-2xl border border-line px-4 py-3 text-left transition-colors hover:border-textmut"
+      className="flex w-full items-center justify-between gap-3 rounded-md border border-line px-4 py-3 text-left transition-colors hover:border-textmut"
     >
       <span className="text-[14px] leading-snug text-text2">
         This card is saved on this phone only. <span className="font-semibold text-text">Keep it on every device</span>
