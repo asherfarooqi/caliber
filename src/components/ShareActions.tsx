@@ -157,13 +157,13 @@ export function ShareActions({
   };
 
   const secondary =
-    'flex h-12 items-center justify-center gap-1.5 rounded-full border border-line px-3 text-[15px] font-semibold text-text transition-colors hover:border-textmut disabled:opacity-50';
+    'flex h-12 items-center justify-center gap-1.5 rounded-sm border border-line px-3 text-[15px] font-semibold text-text transition-colors hover:border-textmut disabled:opacity-50';
 
   return (
     <div className="w-full">
       <button
         onClick={opponent ? sendVerdict : challenge}
-        className="btn-gold flex w-full items-center justify-center rounded-full px-5 text-[16px] font-semibold"
+        className="btn-gold flex w-full items-center justify-center rounded-sm px-5 text-[16px] font-semibold"
         style={{ minHeight: 56 }}
       >
         {opponent ? 'Send them the verdict' : 'Challenge a friend'}

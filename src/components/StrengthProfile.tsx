@@ -100,8 +100,8 @@ export function DivisionPanel({ result, source }: { result: IronRankResult; sour
         <span className="tnum font-display text-[26px] font-semibold leading-none text-text">{score}</span>
       </div>
       <div className="mt-4">
-        <div className="h-[6px] w-full overflow-hidden rounded-full bg-line">
-          <div className="h-full rounded-full" style={{ width: `${Math.round(progress * 100)}%`, background: rung.division.color }} />
+        <div className="h-[6px] w-full overflow-hidden rounded-sm bg-line">
+          <div className="h-full rounded-sm" style={{ width: `${Math.round(progress * 100)}%`, background: rung.division.color }} />
         </div>
         <div className="tnum mt-1.5 flex justify-between text-[12px] text-textmut">
           <span>{rung.min}</span>
@@ -131,7 +131,7 @@ export function LadderStrip({ score }: { score: number }) {
       {LADDER.map((r) => (
         <li
           key={r.index}
-          className="h-[5px] flex-1 rounded-full"
+          className="h-[5px] flex-1 rounded-sm"
           style={{ background: r.index <= cur.index ? r.division.color : 'var(--color-line)', opacity: r.index === cur.index ? 1 : r.index < cur.index ? 0.55 : 1 }}
           title={rungName(r)}
         />
@@ -171,8 +171,8 @@ export function DnaPanel({ result, compare, source }: { result: IronRankResult; 
                   )}
                 </span>
               </div>
-              <div className="relative mt-1.5 h-[6px] w-full overflow-hidden rounded-full bg-line">
-                {v !== null && <div className="h-full rounded-full bg-text2" style={{ width: `${v}%`, transition: 'width 240ms ease' }} />}
+              <div className="relative mt-1.5 h-[6px] w-full overflow-hidden rounded-sm bg-line">
+                {v !== null && <div className="h-full rounded-sm bg-text2" style={{ width: `${v}%`, transition: 'width 240ms ease' }} />}
                 {was !== null && was !== v && (
                   <div className="absolute top-0 h-full w-[2px] bg-gold" style={{ left: `calc(${was}% - 1px)` }} aria-hidden />
                 )}
@@ -340,8 +340,8 @@ export function MonthlyPanel({ pick }: { pick: MonthlyPick | null }) {
       className="metal group block w-full rounded-3xl"
     >
       <div
-        className="rounded-[23px] p-5"
-        style={{ background: 'radial-gradient(90% 120% at 100% 0%, rgba(200,169,106,0.16), transparent 60%), linear-gradient(165deg, #151514, #0c0c0c)' }}
+        className="rounded-md p-5"
+        style={{ background: '#141414', border: '1px solid #2a2a2a' }}
       >
         <p className="eyebrow" style={{ color: 'var(--color-gold)' }}>
           {label} report
@@ -368,7 +368,7 @@ export function MonthlyPanel({ pick }: { pick: MonthlyPick | null }) {
             Biggest jump: {LIFT_BY_ID[tn.biggest.id].name.toLowerCase()}, {tn.biggest.thenMax} → {tn.biggest.nowMax} {tn.unit}.
           </p>
         )}
-        <span className="mt-4 inline-flex h-11 items-center rounded-full border border-[#4a453d] px-5 text-[15px] font-semibold text-text transition-colors group-hover:border-textmut">
+        <span className="mt-4 inline-flex h-11 items-center rounded-sm border border-[#444444] px-5 text-[15px] font-semibold text-text transition-colors group-hover:border-textmut">
           Play and share the report
         </span>
         <p className="mt-2 text-[12px] text-textmut">Compared with your card from {dateFmt(pick.then.t)}.</p>
@@ -392,7 +392,7 @@ export function SimulatorLink({ q, from }: { q: string; from: 'result' | 'me' })
         <span className="font-display mt-1.5 block text-[21px] font-semibold leading-[1.05] text-text">What would your next PR do?</span>
         <span className="mt-1.5 block text-[14px] leading-snug text-text2">Change any lift and watch your score, division and type move. No max needed.</span>
       </span>
-      <span className="inline-flex h-11 shrink-0 items-center rounded-full border border-line px-5 text-[15px] font-semibold text-text">Try it</span>
+      <span className="inline-flex h-11 shrink-0 items-center rounded-sm border border-line px-5 text-[15px] font-semibold text-text">Try it</span>
     </Link>
   );
 }

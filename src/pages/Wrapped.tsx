@@ -382,7 +382,7 @@ function WrappedBuilder({ onStart }: { onStart: () => void }) {
                 trackEvent('wrapped_start_clicked', { season: year ?? 'none' });
                 onStart();
               }}
-              className="btn-gold mt-7 inline-flex h-[58px] w-full items-center justify-center rounded-full px-10 text-[17px] font-semibold sm:w-auto"
+              className="btn-gold mt-7 inline-flex h-[58px] w-full items-center justify-center rounded-sm px-10 text-[17px] font-semibold sm:w-auto"
             >
               Start with today’s numbers
             </button>
@@ -453,7 +453,7 @@ function WrappedBuilder({ onStart }: { onStart: () => void }) {
         <p className="eyebrow" style={{ color: 'var(--color-gold)' }}>
           Caliber {s.title}
         </p>
-        <h1 className="font-display mt-2 text-[40px] font-semibold leading-[0.98] text-text md:text-[52px]">{s.thenQuestion}</h1>
+        <h1 className="font-display mt-2 text-[49px] font-semibold leading-[0.98] text-text md:text-[63px]">{s.thenQuestion}</h1>
         <p className="mt-3 text-[16px] leading-relaxed text-text2">
           Your card from today is the “now”. Add the {s.year ? 'January' : 'starting'} side and see what changed.
         </p>
@@ -505,7 +505,7 @@ function WrappedBuilder({ onStart }: { onStart: () => void }) {
                     {a ? a.name : 'No type yet'} · Score {c.result.composite.strengthScore}
                   </span>
                 </span>
-                <span aria-hidden className={'h-5 w-5 shrink-0 rounded-full border-2 ' + (on ? 'border-text bg-text' : 'border-line')} />
+                <span aria-hidden className={'h-5 w-5 shrink-0 rounded-sm border-2 ' + (on ? 'border-text bg-text' : 'border-line')} />
               </button>
             );
           })}
@@ -520,7 +520,7 @@ function WrappedBuilder({ onStart }: { onStart: () => void }) {
               }
             >
               <span className="min-w-0 flex-1 text-[15px] font-semibold text-text">Type in my {s.year ? 'January' : 'starting'} numbers</span>
-              <span aria-hidden className={'h-5 w-5 shrink-0 rounded-full border-2 ' + (pick === 'manual' ? 'border-text bg-text' : 'border-line')} />
+              <span aria-hidden className={'h-5 w-5 shrink-0 rounded-sm border-2 ' + (pick === 'manual' ? 'border-text bg-text' : 'border-line')} />
             </button>
           )}
         </div>
@@ -540,7 +540,7 @@ function WrappedBuilder({ onStart }: { onStart: () => void }) {
                   value={bw}
                   onChange={(e) => setBw(e.target.value)}
                   onWheel={(e) => (e.target as HTMLInputElement).blur()}
-                  className="font-display w-full bg-transparent py-2 text-[22px] font-semibold leading-none text-text outline-none"
+                  className="font-display w-full bg-transparent py-2 text-[27px] font-semibold leading-none text-text outline-none"
                 />
                 <span className="ml-1 text-[13px] font-semibold uppercase text-textmut">{unit}</span>
               </span>
@@ -567,7 +567,7 @@ function WrappedBuilder({ onStart }: { onStart: () => void }) {
                         value={r.weight}
                         onChange={(e) => setRow(i, { weight: e.target.value })}
                         onWheel={(e) => (e.target as HTMLInputElement).blur()}
-                        className="font-display w-full bg-transparent py-2 text-[22px] font-semibold leading-none text-text outline-none placeholder:text-[15px] placeholder:font-medium placeholder:text-textmut/60"
+                        className="font-display w-full bg-transparent py-2 text-[27px] font-semibold leading-none text-text outline-none placeholder:text-[15px] placeholder:font-medium placeholder:text-textmut/60"
                       />
                       <span className="ml-1 text-[13px] font-semibold uppercase text-textmut">{unit}</span>
                     </span>
@@ -581,7 +581,7 @@ function WrappedBuilder({ onStart }: { onStart: () => void }) {
                         −
                       </button>
                       <span className="flex w-10 flex-col items-center" aria-live="polite">
-                        <span className="font-display text-[19px] font-semibold leading-none text-text">{r.reps}</span>
+                        <span className="font-display text-[23px] font-semibold leading-none text-text">{r.reps}</span>
                         <span className="text-[10px] font-semibold uppercase text-textmut">reps</span>
                       </span>
                       <button

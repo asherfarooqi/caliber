@@ -38,7 +38,7 @@ export const StoryFrame = forwardRef<
     <div
       ref={ref}
       className="flex flex-col items-center"
-      style={{ width: W, height: H, paddingTop: SAFE_TOP - 70, paddingBottom: SAFE_BOTTOM - 40, background: 'radial-gradient(80% 50% at 50% 45%, #1a1917 0%, #09090a 70%)' }}
+      style={{ width: W, height: H, paddingTop: SAFE_TOP - 70, paddingBottom: SAFE_BOTTOM - 40, background: '#0c0c0c' }}
     >
       <div className="text-center">
         <Wordmark size={84} />

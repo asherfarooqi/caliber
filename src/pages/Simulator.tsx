@@ -208,7 +208,7 @@ function Stepper({ value, unit, step, label, onChange }: { value: number; unit: 
   const [text, setText] = useState(String(value));
   useEffect(() => setText(String(value)), [value]);
   const btn =
-    'inline-flex h-10 w-10 items-center justify-center rounded-full border border-line text-[20px] font-semibold text-text transition-colors hover:border-textmut active:scale-95';
+    'inline-flex h-10 w-10 items-center justify-center rounded-sm border border-line text-[20px] font-semibold text-text transition-colors hover:border-textmut active:scale-95';
   return (
     <div className="flex shrink-0 items-center gap-1.5">
       <button aria-label={`${label}: ${step} ${unit} less`} className={btn} onClick={() => onChange(Math.max(0, value - step))}>

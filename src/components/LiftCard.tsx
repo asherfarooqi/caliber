@@ -118,13 +118,13 @@ export function LiftCard({ id }: { id: LiftId }) {
           <div className="flex items-center gap-2">
             <span className="min-w-0 break-words text-[16px] font-semibold text-text [overflow-wrap:anywhere]">{name}</span>
             {!ranked && (
-              <span className="rounded bg-raised px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-[0.04em] text-textmut">
+              <span className="font-mono rounded bg-raised px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.04em] text-textmut">
                 tracked · not ranked
               </span>
             )}
           </div>
           {hint && (
-            <span className="text-[11px] font-semibold uppercase tracking-[0.04em] text-textmut">{hint}</span>
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.04em] text-textmut">{hint}</span>
           )}
         </div>
         <button
@@ -133,7 +133,7 @@ export function LiftCard({ id }: { id: LiftId }) {
             trackEvent('lift_removed', { lift_name: name, had_weight: hasWeight });
             dispatch({ type: 'REMOVE_LIFT', id });
           }}
-          className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-full text-xl leading-none text-textmut transition-colors hover:text-text"
+          className="-mr-2 -mt-2 flex h-10 w-10 items-center justify-center rounded-sm text-xl leading-none text-textmut transition-colors hover:text-text"
         >
           ×
         </button>
@@ -151,7 +151,7 @@ export function LiftCard({ id }: { id: LiftId }) {
             placeholder={placeholder(id, state.unit, addedLoad, perHand)}
             onChange={(e) => dispatch({ type: 'SET_LIFT_WEIGHT', id, weight: e.target.value })}
             onBlur={fireLiftEvent}
-            className="font-display w-full bg-transparent py-2 text-[30px] font-semibold leading-none text-text outline-none placeholder:text-textmut/30"
+            className="font-display w-full bg-transparent py-2 text-[37px] font-semibold leading-none text-text outline-none placeholder:text-textmut/30"
             style={{ minHeight: 50 }}
           />
           <span className="tnum ml-2 shrink-0 text-sm font-semibold uppercase text-textmut">
@@ -169,7 +169,7 @@ export function LiftCard({ id }: { id: LiftId }) {
             −
           </button>
           <div className="flex w-11 flex-col items-center justify-center px-1" aria-live="polite">
-            <span className="font-display text-[24px] font-semibold leading-none text-text">{draft.reps}</span>
+            <span className="font-display text-[29px] font-semibold leading-none text-text">{draft.reps}</span>
             <span className="mt-0.5 text-[11px] font-semibold uppercase text-textmut">reps</span>
           </div>
           <button

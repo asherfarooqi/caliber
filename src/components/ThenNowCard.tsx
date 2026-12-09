@@ -4,9 +4,9 @@ import { ARCHETYPES, type ArchetypeId } from '../data/archetypes';
 import { topLabel, type IronRankResult } from '../lib/result';
 import { headline, signed, type Season, type ThenNow } from '../lib/wrapped';
 import { CARD_WIDTH } from './CardFace';
-import { ON_COLOR, TypeMark, Wordmark, hexA, typeBlock } from './brand';
+import { TypeMark, Wordmark, typeBlock } from './brand';
 
-const EDGE = 'linear-gradient(160deg, #3a3631, #141312 45%, #2a2622)';
+const EDGE = '#2c2c2c';
 const NEUTRAL = { color: '#5b5750', deep: '#2f2d29', light: '#c9c3b7', signature: [3, 3, 3, 3] as readonly number[] };
 
 function look(id: ArchetypeId | null) {
@@ -33,12 +33,12 @@ function Side({ label, result, id, dim }: { label: string; result: IronRankResul
   const name = id ? ARCHETYPES[id].name : 'No type yet';
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <span className="mb-1.5 px-0.5 text-[12px] font-semibold uppercase tracking-[0.06em] text-text2">{label}</span>
+      <span className="font-mono mb-1.5 px-0.5 text-[12px] font-medium uppercase tracking-[0.06em] text-text2">{label}</span>
       <div
         className="flex flex-1 flex-col justify-between"
-        style={{ ...typeBlock(a.color, a.deep), borderRadius: 13, padding: 12, minHeight: 128, opacity: dim ? 0.82 : 1 }}
+        style={{ ...typeBlock(a.color, a.deep), borderRadius: 3, padding: 12, minHeight: 128, opacity: dim ? 0.82 : 1 }}
       >
-        <TypeMark signature={a.signature} size={20} color={ON_COLOR} />
+        <TypeMark signature={a.signature} size={20} color="currentColor" />
         <p className="font-display mt-3 font-semibold" style={{ fontSize: nameSize(name), lineHeight: 1, letterSpacing: '-0.04em', overflowWrap: 'anywhere' }}>
           {name}
         </p>
@@ -64,19 +64,19 @@ export const ThenNowCard = forwardRef<HTMLDivElement, { tn: ThenNow; season: Sea
   const nowLook = look(tn.nowType);
   const rows = tn.lifts.slice(0, 5);
   return (
-    <div ref={ref} style={{ width: CARD_WIDTH, borderRadius: 22, padding: 1, background: EDGE }}>
+    <div ref={ref} style={{ width: CARD_WIDTH, borderRadius: 6, padding: 1, background: EDGE }}>
       <div
         className="relative overflow-hidden"
         style={{
-          borderRadius: 21,
-          background: `radial-gradient(120% 60% at 100% 0%, ${hexA(nowLook.color, 0.2)} 0%, transparent 60%), linear-gradient(165deg, #151514, #0c0c0c)`,
+          borderRadius: 5,
+          background: '#141414',
           color: 'var(--color-text)',
         }}
       >
         {!bare && (
           <div className="flex items-center justify-between px-5 pt-4 pb-3">
             <Wordmark size={19} />
-            <span className="text-[11px] font-semibold uppercase tracking-[0.08em]" style={{ color: 'var(--color-gold)' }}>
+            <span className="font-mono text-[11px] font-medium uppercase tracking-[0.08em]" style={{ color: 'var(--color-gold)' }}>
               {season.title}
             </span>
           </div>
@@ -94,9 +94,9 @@ export const ThenNowCard = forwardRef<HTMLDivElement, { tn: ThenNow; season: Sea
         </div>
 
         {/* The number the post is about */}
-        <div className="mx-5 mt-4 flex items-end justify-between gap-4 border-t border-[#24221f] pt-4">
+        <div className="mx-5 mt-4 flex items-end justify-between gap-4 border-t border-[#262626] pt-4">
           <div>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.1em] text-textmut">Strength Score</p>
+            <p className="font-mono text-[10px] font-medium uppercase tracking-[0.1em] text-textmut">Strength Score</p>
             <p className="font-display mt-1 text-[52px] font-semibold leading-[0.9]" style={{ letterSpacing: '-0.05em' }}>
               {signed(tn.scoreDelta)}
             </p>
@@ -111,7 +111,7 @@ export const ThenNowCard = forwardRef<HTMLDivElement, { tn: ThenNow; season: Sea
 
         {/* Lift by lift */}
         {rows.length > 0 && (
-          <div className="mx-5 mt-4 flex flex-col gap-3 border-t border-[#24221f] pt-4">
+          <div className="mx-5 mt-4 flex flex-col gap-3 border-t border-[#262626] pt-4">
             {rows.map((l) => (
               <div key={l.id}>
                 <div className="flex items-baseline justify-between gap-3">
@@ -122,15 +122,15 @@ export const ThenNowCard = forwardRef<HTMLDivElement, { tn: ThenNow; season: Sea
                   </span>
                 </div>
                 {l.nowPct !== null && (
-                  <div className="relative mt-2 h-[4px] w-full rounded-full" style={{ background: '#22211f' }}>
+                  <div className="relative mt-2 h-[4px] w-full rounded-sm" style={{ background: '#262626' }}>
                     <div
-                      className="h-full rounded-full"
-                      style={{ width: `${Math.max(2, Math.round(l.nowPct))}%`, background: `linear-gradient(90deg, ${nowLook.color}, ${nowLook.light})` }}
+                      className="h-full rounded-sm"
+                      style={{ width: `${Math.max(2, Math.round(l.nowPct))}%`, background: nowLook.light }}
                     />
                     {l.thenPct !== null && (
                       <span
                         aria-hidden
-                        className="absolute top-[-3px] h-[10px] w-[2px] rounded-full"
+                        className="absolute top-[-3px] h-[10px] w-[2px] rounded-sm"
                         style={{ left: `calc(${Math.max(1, Math.min(99, l.thenPct))}% - 1px)`, background: 'rgba(238,234,227,0.7)' }}
                       />
                     )}
@@ -144,12 +144,12 @@ export const ThenNowCard = forwardRef<HTMLDivElement, { tn: ThenNow; season: Sea
 
         {tn.newClubs.length > 0 && (
           <div className="flex flex-wrap items-center gap-1.5 px-5 pt-4">
-            <span className="mr-0.5 text-[10.5px] font-semibold uppercase tracking-[0.07em] text-textmut">New</span>
+            <span className="font-mono mr-0.5 text-[10.5px] font-medium uppercase tracking-[0.07em] text-textmut">New</span>
             {tn.newClubs.slice(0, 3).map((c) => (
               <span
                 key={c}
-                className="rounded-full px-2.5 py-1 text-[10.5px] font-semibold uppercase tracking-[0.07em]"
-                style={{ border: '1px solid rgba(200,169,106,0.5)', color: 'var(--color-gold)' }}
+                className="font-mono rounded-sm px-2.5 py-1 text-[10.5px] font-medium uppercase tracking-[0.07em]"
+                style={{ border: '1px solid #3a3a3a', color: 'var(--color-text)' }}
               >
                 {c}
               </span>
@@ -158,7 +158,7 @@ export const ThenNowCard = forwardRef<HTMLDivElement, { tn: ThenNow; season: Sea
         )}
 
         {!bare ? (
-          <div className="mx-5 mt-4 flex items-center justify-between border-t border-[#24221f] py-3.5">
+          <div className="mx-5 mt-4 flex items-center justify-between border-t border-[#262626] py-3.5">
             <span className="font-display text-[17px] font-semibold leading-none">{season.thenQuestion}</span>
             <span className="text-right text-[12px] leading-tight text-textmut">
               <span className="block font-medium text-text2">{shareHost()}</span>

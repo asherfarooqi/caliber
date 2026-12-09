@@ -372,7 +372,7 @@ function Board({ id }: { id: string }) {
             aria-selected={metric === m.id}
             onClick={() => setMetric(m.id)}
             className={
-              'h-9 shrink-0 rounded-full border px-4 text-[14px] font-semibold transition-colors ' +
+              'h-9 shrink-0 rounded-sm border px-4 text-[14px] font-semibold transition-colors ' +
               (metric === m.id ? 'border-accent bg-accent text-ink' : 'border-line text-text2 hover:border-textmut')
             }
           >

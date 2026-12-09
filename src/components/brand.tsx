@@ -1,17 +1,39 @@
 import type { CSSProperties } from 'react';
 import { APP_NAME } from '../config';
 
+/** The five competition plate colours, heaviest first (IWF 25 · 20 · 15 · 10 · 5). */
+export const PLATES = ['#D7262E', '#1D4FC4', '#F0C02F', '#1E8A4C', '#E9E8E3'] as const;
+
 /**
- * The wordmark: lowercase, tight, bone, with a champagne full stop.
+ * The plate mark: five bumper plates side-on, heaviest first, in their
+ * competition colours. Caliber's logo mark.
  */
-export function Wordmark({ size = 22, className = '', ink }: { size?: number; className?: string; ink?: string }) {
+export function PlateMark({ size = 20, mono }: { size?: number; mono?: string }) {
+  const hs = [1, 1, 0.78, 0.6, 0.44];
+  const w = Math.max(3, Math.round(size * 0.2));
+  return (
+    <span aria-hidden="true" className="inline-flex items-center" style={{ gap: Math.max(1, Math.round(size / 10)), height: size }}>
+      {PLATES.map((c, i) => (
+        <i key={c} style={{ display: 'block', width: w, height: Math.round(size * hs[i]), background: mono ?? c, borderRadius: 1 }} />
+      ))}
+    </span>
+  );
+}
+
+/**
+ * The wordmark: the plate mark and CALIBER in condensed caps.
+ * `size` is the cap height-ish font size, as before.
+ */
+export function Wordmark({ size = 22, className = '', ink, mark = true }: { size?: number; className?: string; ink?: string; mark?: boolean }) {
   return (
     <span
-      className={'font-display inline-block font-bold leading-none ' + className}
-      style={{ fontSize: size, letterSpacing: '-0.045em', color: ink ?? 'var(--color-text)' }}
+      className={'inline-flex items-center leading-none ' + className}
+      style={{ gap: Math.round(size * 0.38), color: ink ?? 'var(--color-text)' }}
     >
-      {APP_NAME.toLowerCase()}
-      <span style={{ color: 'var(--color-gold)' }}>.</span>
+      {mark && <PlateMark size={Math.round(size * 0.82)} mono={ink && ink !== 'var(--color-text)' ? ink : undefined} />}
+      <span style={{ fontSize: size, fontStretch: '72%', fontWeight: 850, letterSpacing: '0.01em', textTransform: 'uppercase' }}>
+        {APP_NAME}
+      </span>
     </span>
   );
 }
@@ -55,16 +77,25 @@ export function TypeMark({
   );
 }
 
-/** Text colour on a type colour block (all type colours are deep jewel tones). */
-export const ON_COLOR = '#F4F0E8';
+/** Default text colour on a dark plate. */
+export const ON_COLOR = '#FFFFFF';
+const INK = '#0C0C0C';
 
-/** The colour block: a jewel-tone gradient with a soft top highlight. */
-export function typeBlock(color: string, deep: string): CSSProperties {
-  return {
-    background: `linear-gradient(150deg, ${color} 0%, ${deep} 100%)`,
-    boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.16)',
-    color: ON_COLOR,
+/** Ink or white, whichever reads on this plate colour. */
+export function onColor(hex: string): string {
+  const n = parseInt(hex.slice(1), 16);
+  const lin = (v: number) => {
+    const c = v / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
   };
+  const L = 0.2126 * lin((n >> 16) & 255) + 0.7152 * lin((n >> 8) & 255) + 0.0722 * lin(n & 255);
+  // Contrast against white vs against ink: pick the larger.
+  return 1.05 / (L + 0.05) >= (L + 0.05) / 0.0545 ? ON_COLOR : INK;
+}
+
+/** The colour block: flat plate colour, nothing else. `_deep` kept for call sites. */
+export function typeBlock(color: string, _deep?: string): CSSProperties {
+  return { background: color, color: onColor(color) };
 }
 
 /** #RRGGBB + alpha → rgba() string. */
