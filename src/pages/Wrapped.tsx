@@ -356,7 +356,7 @@ function WrappedBuilder({ onStart }: { onStart: () => void }) {
 
   if (!now || !latest) {
     return (
-      <SiteShell tab={null}>
+      <SiteShell tab={null} wide>
         <section className="grid grid-cols-1 gap-10 pt-8 md:pt-14 lg:grid-cols-[minmax(0,1fr)_420px] lg:items-center lg:gap-16">
           <div>
             <p className="eyebrow" style={{ color: 'var(--color-gold)' }}>
